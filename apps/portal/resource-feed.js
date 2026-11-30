@@ -1,14 +1,11 @@
 import { systemCover } from '../../packages/ui/resource-editorial-covers';
-import {setupLiquidNavigation} from '../../packages/ui/liquid-navigation';
 import { archiveCover } from "../../components/archive-catalog";
 import {
   designMdCatalogEnabled,
   resourceSections,
   resourceTools,
 } from "../../packages/ui/resource-navigation";
-import React from "react";
 import { randomizeArchive } from "../../components/archive-order";
-import { createRoot } from "react-dom/client";
 import references from "./resource-feed-data.json";
 const escape = (value) =>
   String(value).replace(
@@ -90,90 +87,4 @@ export function syncResourceFeedTheme(root, theme) {
       if (frame.hasAttribute("src")) frame.src = url.href;
     }
   });
-}
-
-export function setupResourceFeed(
-  root,
-  ResourceFeedControls,
-  ResourceToolPanels,
-  previous = {},
-  ResourceDirectory,
-) {
-  const controller = new AbortController(),
-    lang = root.querySelector("[data-feed-lang]").dataset.feedLang;
-  const tabs = [...root.querySelectorAll("[data-feed-tab]")],
-    mounts = new Map();
-  const tools = createRoot(root.querySelector("[data-feed-tools]"));
-  root.querySelector("[data-feed-controls]").hidden = true;
-  const states = structuredClone(previous.states || {});
-  let active = tabs.some(tab => tab.dataset.feedTab === previous.active)
-    ? previous.active
-    : tabs[0].dataset.feedTab;
-  const activate = (id) => {
-    active = id;
-    for (const tab of tabs) {
-      const selected = tab.dataset.feedTab === id;
-      tab.setAttribute("aria-selected", String(selected));
-      tab.tabIndex = selected ? 0 : -1;
-      const panel = root.querySelector(`#feed-panel-${tab.dataset.feedTab}`);
-      if (panel) panel.hidden = !selected;
-    }
-    tools.render(
-      React.createElement(ResourceToolPanels, {
-        active: id,
-        lang,
-        tabPrefix: "feed",
-      }),
-    );
-    if (resourceSections.some((s) => s.id === id) && !mounts.has(id)) {
-      const mount = createRoot(root.querySelector(`#feed-panel-${id}`));
-      mount.render(
-        React.createElement(ResourceDirectory, {
-          section: id,
-          lang,
-          embedded: true,
-          initialState: states[id],
-          onStateChange: (state) => {
-            states[id] = state;
-          },
-        }),
-      );
-      mounts.set(id, mount);
-    }
-  };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => activate(tab.dataset.feedTab), {
-      signal: controller.signal,
-    });
-    tab.addEventListener(
-      "keydown",
-      (event) => {
-        const j =
-          event.key === "ArrowRight"
-            ? (i + 1) % tabs.length
-            : event.key === "ArrowLeft"
-              ? (i + tabs.length - 1) % tabs.length
-              : event.key === "Home"
-                ? 0
-                : event.key === "End"
-                  ? tabs.length - 1
-                  : -1;
-        if (j < 0) return;
-        event.preventDefault();
-        activate(tabs[j].dataset.feedTab);
-        tabs[j].focus();
-      },
-      { signal: controller.signal },
-    );
-  });
-  activate(active);
-  const disposeLiquid = setupLiquidNavigation(root.querySelector(".hh-resource-navigation"));
-  const dispose = () => {
-    controller.abort();
-    disposeLiquid();
-    for (const mount of mounts.values()) mount.unmount();
-    tools.unmount();
-  };
-  dispose.snapshot = () => ({ active, states: structuredClone(states) });
-  return dispose;
 }

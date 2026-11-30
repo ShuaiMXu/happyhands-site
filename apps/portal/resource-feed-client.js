@@ -1,0 +1,105 @@
+import { setupLiquidNavigation } from "../../packages/ui/liquid-navigation";
+import { resourceTools } from "../../packages/ui/resource-navigation";
+
+// Keep the HTML cards usable until the visitor approaches or activates the feed.
+let reactRuntime;
+const runtime = () => reactRuntime ??= Promise.all([import("react"), import("react-dom/client")])
+  .catch(error => { reactRuntime = undefined; throw error; });
+
+export function setupResourceFeed(root, previous = {}) {
+  const controller = new AbortController();
+  const lang = root.querySelector("[data-feed-lang]").dataset.feedLang;
+  const tabs = [...root.querySelectorAll("[data-feed-tab]")];
+  const mounts = new Map();
+  const states = structuredClone(previous.states || {});
+  const isTool = id => resourceTools.some(tool => tool.id === id);
+  let tools, toolRender, observer, selected = 0;
+  let active = tabs.some(tab => tab.dataset.feedTab === previous.active)
+    ? previous.active
+    : tabs[0].dataset.feedTab;
+
+  const hydrate = async (id, request) => {
+    const tool = isTool(id);
+    try {
+      const [[{ default: React }, { createRoot }], module] = await Promise.all([
+        runtime(),
+        tool ? import("../../packages/ui/ResourceToolPanels") : import("../../components/ResourceDirectory"),
+      ]);
+      if (controller.signal.aborted || selected !== request) return;
+      if (tool) {
+        tools ??= createRoot(root.querySelector("[data-feed-tools]"));
+        toolRender ??= active => tools.render(React.createElement(module.ResourceToolPanels, { active, lang, tabPrefix: "feed" }));
+        toolRender(active);
+      } else if (!mounts.has(id)) {
+        const mount = createRoot(root.querySelector("#feed-panel-" + id));
+        mount.render(React.createElement(module.ResourceDirectory, {
+          section: id, lang, embedded: true, initialState: states[id],
+          onStateChange: state => { states[id] = state; },
+        }));
+        mounts.set(id, mount);
+      }
+    } catch {
+      if (controller.signal.aborted || selected !== request || !tool || tools) return;
+      // Keep the standalone tool reachable if its enhancement cannot load.
+      const item = resourceTools.find(entry => entry.id === id);
+      const panel = root.querySelector("#feed-panel-" + id);
+      if (panel) {
+        const link = document.createElement("a");
+        link.href = item.href + "?lang=" + encodeURIComponent(lang) + (id === "review" ? "&mode=review" : "");
+        link.textContent = lang === "zh" ? item.zh : item.en;
+        panel.replaceChildren(link);
+      }
+    }
+  };
+
+  const activate = (id, defer = false) => {
+    active = id;
+    const request = ++selected;
+    for (const tab of tabs) {
+      const current = tab.dataset.feedTab === id;
+      tab.setAttribute("aria-selected", String(current));
+      tab.tabIndex = current ? 0 : -1;
+      const panel = root.querySelector("#feed-panel-" + tab.dataset.feedTab);
+      if (panel) panel.hidden = !current;
+    }
+    if (toolRender && !isTool(id)) toolRender(id);
+    if (!defer) { observer?.disconnect(); void hydrate(id, request); }
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => activate(tab.dataset.feedTab), { signal: controller.signal });
+    tab.addEventListener("keydown", event => {
+      const next = event.key === "ArrowRight" ? (index + 1) % tabs.length
+        : event.key === "ArrowLeft" ? (index + tabs.length - 1) % tabs.length
+        : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
+      if (next < 0) return;
+      event.preventDefault();
+      activate(tabs[next].dataset.feedTab);
+      tabs[next].focus();
+    }, { signal: controller.signal });
+  });
+
+  const feed = root.querySelector("[data-feed-lang]");
+  const defer = !previous.active && !isTool(active) && typeof IntersectionObserver === "function";
+  activate(active, defer);
+  if (defer) {
+    const initial = selected;
+    observer = new IntersectionObserver(entries => {
+      if (!controller.signal.aborted && selected === initial && entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        void hydrate(active, selected);
+      }
+    }, { rootMargin: "120px 0px" });
+    observer.observe(feed);
+  }
+  const disposeLiquid = setupLiquidNavigation(root.querySelector(".hh-resource-navigation"));
+  const dispose = () => {
+    controller.abort();
+    observer?.disconnect();
+    disposeLiquid();
+    for (const mount of mounts.values()) mount.unmount();
+    tools?.unmount();
+  };
+  dispose.snapshot = () => ({ active, states: structuredClone(states) });
+  return dispose;
+}

@@ -34,6 +34,8 @@ jobs:
       - run: npm run test:wiki
       - run: npm run build
       - run: npm run verify:alpha
+      - run: node --test tests/portal-initial-payload.test.mjs
+      - run: python3 -B -m unittest discover -s ops/johor
       - run: npx playwright-core install --with-deps chromium
       - name: Replay Design.md component states
         run: |
@@ -50,3 +52,4 @@ jobs:
           SITE_URL=http://127.0.0.1:4173 npm run test:systems:documentation
           node --import tsx tests/component-collections-browser.mjs
           SITE_URL=http://127.0.0.1:4173 node tests/online-review-browser.mjs
+          node tests/portal-lazy-feed-browser.mjs

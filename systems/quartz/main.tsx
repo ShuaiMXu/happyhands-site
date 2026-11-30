@@ -2,7 +2,7 @@ import { portalFooter } from "../../apps/portal/render-footer.js";
 import "../../packages/ui/pinui/site-footer.css";
 import { Button, Textarea } from "../../packages/ui";
 import { Select } from "../../packages/ui/Select";
-import { Card, CardContent, CardDescription, CardHeader } from "../../packages/ui/shadcn/card";
+import { Card, CardContent } from "../../packages/ui/shadcn/card";
 import { DesignHowLibrary } from "../../components/DesignHowLibrary";
 import { SystemDocumentLink } from "../../components/DesignSystemDocumentation";
 import { applySiteMetadata } from "../../packages/ui/site-seo";
@@ -32,18 +32,9 @@ function App() {
 
   const setupCard = (
     <Card id="adopt" className="system-setup-card">
-      <CardHeader>
-        <h3>{t("AI 接入指令", "AI setup prompt")}</h3>
-        <CardDescription>
-          {t(
-            "需要 React、Tailwind 和兼容的 shadcn 配置。先检查技术栈与已有品牌，再逐页迁移。复制指令不会安装或执行命令。",
-            "Requires React, Tailwind and compatible shadcn configuration. Check the stack and existing brand before migrating screen by screen. Copying does not install or execute anything.",
-          )}
-        </CardDescription>
-      </CardHeader>
       <CardContent className="system-setup-stack">
         <div className="system-setup-field">
-          <label htmlFor={modeId}>{t("接入方式", "Setup mode")}</label>
+          <label htmlFor={modeId}>{t("适用项目", "Project type")}</label>
           <Select
             id={modeId}
             value={existing ? "existing" : "new"}
@@ -56,15 +47,12 @@ function App() {
             <option value="new">{t("新项目", "New project")}</option>
           </Select>
         </div>
-        <label className="system-setup-field">
-          <span>{t("接入指令", "Setup prompt")}</span>
-          <Textarea
-            aria-label={t("接入指令", "Setup prompt")}
-            value={prompt}
-            readOnly
-            rows={10}
-          />
-        </label>
+        <Textarea
+          aria-label={t("接入指令", "Setup prompt")}
+          value={prompt}
+          readOnly
+          rows={9}
+        />
         <div className="system-setup-actions">
           <Button
             variant="primary"

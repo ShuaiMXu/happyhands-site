@@ -351,6 +351,15 @@ body:has(.design-how-library) .library-heading {
   color: var(--hh-ink);
   background: var(--hh-bg-hover);
 }
+@media (hover: hover) {
+  .system-book-copy {
+    opacity: 0;
+    transition: opacity 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .system-book-entry:is(:hover, :focus-within, .is-open) .system-book-copy {
+    opacity: 1;
+  }
+}
 .system-book-component-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -24,6 +24,12 @@ div.design-document[data-scope="collapsible"] [data-part="panel"],
 .resource-shadcn-guide [data-part="panel"] {
   padding-bottom: 16px;
 }
+div.design-document[data-scope="collapsible"] .design-document-body {
+  padding: 8px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 .resource-shadcn-guide {
   margin: 0;
 }

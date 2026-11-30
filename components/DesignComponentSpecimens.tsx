@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { Badge } from '../packages/ui/shadcn/badge';
 import { Card, CardContent, CardHeader } from '../packages/ui/shadcn/card';
 import { HistorySafeFrame } from '../packages/ui/HistorySafeFrame';
 import { SolidControlHost } from '../packages/ui/SolidControlHost';
@@ -49,10 +48,7 @@ function ComponentSpecimen({ component, theme, system, lang, getToken, reference
     <article className="reference-component-item" data-specimen-family={family}>
       <Card className="reference-component" size="sm">
         <CardHeader className="reference-component-head">
-          <div className="reference-component-title">
-            <h4>{component.name}</h4>
-            <Badge variant="secondary">{family}</Badge>
-          </div>
+          <h4>{component.name}</h4>
           {component.role && component.role !== component.name && (
             <p className="reference-component-role">{component.role}</p>
           )}
@@ -91,10 +87,6 @@ export function DesignComponentSpecimens({ markdown = '', system, lang, headingI
     <section className="reference-component-section">
       <header className="reference-section-head">
         <h3 id={headingId}>{zh ? '组件' : 'Components'} <span>{components.length}</span></h3>
-        <p>{zh
-          ? '使用共享组件演示常见状态，样式取自可读取的设计令牌。'
-          : 'Shared components demonstrate common states with available design tokens.'}
-        </p>
       </header>
       <div className="reference-component-grid">
         {components.map((component, index) => (

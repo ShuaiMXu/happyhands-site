@@ -50,20 +50,22 @@ export function DesignDocumentBody(props: DocumentProps) {
   const label = () => zh() ? '设计规范' : 'Design guidelines';
   const content = () => (
     <section class="design-document" aria-label={label()}>
-      <h2>{label()}</h2>
-      <Show when={markup().headings.size}>
-        <nav aria-label={zh() ? '规范目录' : 'Guideline sections'}>
-          <For each={[...markup().headings.values()]}>
-            {section => <a href={`#${section.id}`}>{section.title}</a>}
-          </For>
-        </nav>
-      </Show>
-      <Show when={doc().colors.length}>
-        <section aria-label={zh() ? '文档配色' : 'Document colors'} class="design-document-colors">
-          <For each={doc().colors}>
-            {color => <div><span style={{ 'background-color': color }} /><code>{color}</code></div>}
-          </For>
-        </section>
+      <Show when={!props.supplement}>
+        <h2>{label()}</h2>
+        <Show when={markup().headings.size}>
+          <nav aria-label={zh() ? '规范目录' : 'Guideline sections'}>
+            <For each={[...markup().headings.values()]}>
+              {section => <a href={`#${section.id}`}>{section.title}</a>}
+            </For>
+          </nav>
+        </Show>
+        <Show when={doc().colors.length}>
+          <section aria-label={zh() ? '文档配色' : 'Document colors'} class="design-document-colors">
+            <For each={doc().colors}>
+              {color => <div><span style={{ 'background-color': color }} /><code>{color}</code></div>}
+            </For>
+          </section>
+        </Show>
       </Show>
       <div class="design-document-body">
         <For each={markup().tree.children}>{node => <Markup node={node} doc={markup()} />}</For>

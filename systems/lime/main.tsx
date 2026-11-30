@@ -2,7 +2,7 @@ import { portalFooter } from "../../apps/portal/render-footer.js";
 import "../../packages/ui/pinui/site-footer.css";
 import { Button, Textarea } from "../../packages/ui";
 import { Select } from "../../packages/ui/Select";
-import { Card, CardContent, CardDescription, CardHeader } from "../../packages/ui/shadcn/card";
+import { Card, CardContent } from "../../packages/ui/shadcn/card";
 import { DesignHowLibrary } from "../../components/DesignHowLibrary";
 import { SystemDocumentLink } from "../../components/DesignSystemDocumentation";
 import { applySiteMetadata } from "../../packages/ui/site-seo";
@@ -34,18 +34,9 @@ function App() {
 
   const setupCard = (
     <Card id="adopt" className="system-setup-card">
-      <CardHeader>
-        <h3>{t("AI 接入指令", "AI setup prompt")}</h3>
-        <CardDescription>
-          {t(
-            "先核对项目兼容性和已有品牌，再按页面采用组件。以下指令供你正在使用的 AI 代理读取。",
-            "Check compatibility and existing branding before adopting components screen by screen. Use this prompt with your own coding agent.",
-          )}
-        </CardDescription>
-      </CardHeader>
       <CardContent className="system-setup-stack">
         <div className="system-setup-field">
-          <label htmlFor={modeId}>{t("接入方式", "Setup mode")}</label>
+          <label htmlFor={modeId}>{t("适用项目", "Project type")}</label>
           <Select
             id={modeId}
             value={mode}
@@ -58,15 +49,12 @@ function App() {
             <option value="new">{t("新项目", "New project")}</option>
           </Select>
         </div>
-        <label className="system-setup-field">
-          <span>{t("接入指令", "Setup prompt")}</span>
-          <Textarea
-            aria-label={t("接入指令", "Setup prompt")}
-            readOnly
-            value={prompt}
-            rows={10}
-          />
-        </label>
+        <Textarea
+          aria-label={t("接入指令", "Setup prompt")}
+          readOnly
+          value={prompt}
+          rows={9}
+        />
         <div className="system-setup-actions">
           <Button
             variant="primary"

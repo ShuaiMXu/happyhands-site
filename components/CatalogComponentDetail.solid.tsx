@@ -147,22 +147,16 @@ function CatalogComponentDetail(props: { data: DetailProps }) {
         <ShadcnInstall url={new URL(item().source, 'https://happyhands.cc').href} lang={props.data.lang} />
       </Show>
       <section class="component-integration-card">
-        <div class="component-integration-head">
-          <h3>{t('接入前核对', 'Before integration')}</h3>
-          <p>{t('本站预览与目标项目的正式接入分别验证。先匹配项目技术栈和设计规范，再决定是否采用。', 'Verify previews and target integration separately. Match the project stack and design rules before adoption.')}</p>
-        </div>
+        <h3>{t('接入前核对', 'Before integration')}</h3>
         <dl class="integration-facts">
           <div><dt>{t('源码版本', 'Revision')}</dt><dd><code>{item().revision}</code></dd></div>
           <div><dt>{t('许可', 'License')}</dt><dd><a href="/components/cult-ui/LICENSE.txt">MIT / Cult UI / Jordan Gilliam</a></dd></div>
-          <div><dt>{t('运行依赖', 'Runtime dependencies')}</dt><dd>{item().dependencies.join(', ') || t('注册表未额外声明；仍需 React 与 Tailwind 环境。', 'No additional packages declared; React and Tailwind are still required.')}</dd></div>
-          <div><dt>{t('组件依赖', 'Registry dependencies')}</dt><dd>{item().registryDependencies.join(', ') || t('无额外声明', 'None declared')}</dd></div>
+          <div><dt>{t('运行依赖', 'Runtime dependencies')}</dt><dd>{item().dependencies.join(', ') || t('React / Tailwind', 'React / Tailwind')}</dd></div>
+          <div><dt>{t('组件依赖', 'Registry dependencies')}</dt><dd>{item().registryDependencies.join(', ') || t('无', 'None')}</dd></div>
         </dl>
       </section>
       <section class="component-integration-card">
-        <div class="component-integration-head">
-          <h3>{t('交给项目代理', 'Guidance for your project agent')}</h3>
-          <p>{t('目录可供 Harness 读取；当前未连接自动选用或自动安装。', 'The catalog is readable by Harness; automatic selection and installation are not connected.')}</p>
-        </div>
+        <h3>{t('交给项目代理', 'Guidance for your project agent')}</h3>
         <Textarea class="hh-textarea" aria-label={t('接入说明', 'Integration guidance')} readonly value={guidance()} rows={8} />
         <div class="catalog-actions">
           <Button class="hh-button" data-variant="primary" onClick={copy}>{t('复制接入说明', 'Copy guidance')}</Button>

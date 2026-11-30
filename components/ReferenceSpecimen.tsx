@@ -1,5 +1,4 @@
 import React from "react";
-import { Card, CardContent, CardHeader } from "../packages/ui/shadcn/card";
 import { Badge } from "../packages/ui/shadcn/badge";
 import { DesignComponentSpecimens } from "./DesignComponentSpecimens";
 import type { ReferenceComponent } from "./reference-component-preview";
@@ -85,19 +84,16 @@ export function ReferenceSpecimen({
 
   return (
     <div className="reference-specimen">
-      {system.description && (
-        <Card className="reference-overview-card" size="sm">
-          <CardHeader>
+      {(system.description || system.northStar) && (
+        <div className="reference-overview">
+          {(system.northStar || system.theme) && (
             <div className="reference-overview-head">
-              <h3>{zh ? "设计说明" : "Design overview"}</h3>
+              {system.northStar && <p className="reference-north-star">{system.northStar}</p>}
               {system.theme && <Badge variant="secondary">{system.theme}</Badge>}
             </div>
-            {system.northStar && <p className="reference-north-star">{system.northStar}</p>}
-          </CardHeader>
-          <CardContent>
-            <p>{system.description}</p>
-          </CardContent>
-        </Card>
+          )}
+          {system.description && <p>{system.description}</p>}
+        </div>
       )}
 
       {navItems.length > 1 && (
@@ -118,21 +114,19 @@ export function ReferenceSpecimen({
           <h3 id="reference-colors">{zh ? "颜色" : "Color palette"}</h3>
           <div className="reference-swatches">
             {system.colors.map((c, i) => (
-              <Card className="reference-swatch-card" size="sm" key={i}>
-                <CardContent>
-                  <div
-                    className="reference-swatch"
-                    style={{
-                      background: /^#[\da-f]{3,8}$/i.test(c.hex) ? c.hex : undefined,
-                    }}
-                  />
-                  <div className="reference-swatch-meta">
-                    <strong>{c.name}</strong>
-                    <code>{c.hex}</code>
-                  </div>
-                  {c.role && <p>{c.role}</p>}
-                </CardContent>
-              </Card>
+              <div className="reference-swatch-card" key={i}>
+                <div
+                  className="reference-swatch"
+                  style={{
+                    background: /^#[\da-f]{3,8}$/i.test(c.hex) ? c.hex : undefined,
+                  }}
+                />
+                <div className="reference-swatch-meta">
+                  <strong>{c.name}</strong>
+                  <code>{c.hex}</code>
+                </div>
+                {c.role && <p>{c.role}</p>}
+              </div>
             ))}
           </div>
         </section>
@@ -145,21 +139,19 @@ export function ReferenceSpecimen({
           </h3>
           <div className="reference-swatches">
             {system.surfaces.map((surface, i) => (
-              <Card className="reference-swatch-card" size="sm" key={i}>
-                <CardContent>
-                  <div
-                    className="reference-swatch"
-                    style={{
-                      background: /^#[\da-f]{3,8}$/i.test(surface.hex) ? surface.hex : undefined,
-                    }}
-                  />
-                  <div className="reference-swatch-meta">
-                    <strong>{surface.name}</strong>
-                    <code>{surface.hex}</code>
-                  </div>
-                  <p>{surface.purpose}</p>
-                </CardContent>
-              </Card>
+              <div className="reference-swatch-card" key={i}>
+                <div
+                  className="reference-swatch"
+                  style={{
+                    background: /^#[\da-f]{3,8}$/i.test(surface.hex) ? surface.hex : undefined,
+                  }}
+                />
+                <div className="reference-swatch-meta">
+                  <strong>{surface.name}</strong>
+                  <code>{surface.hex}</code>
+                </div>
+                <p>{surface.purpose}</p>
+              </div>
             ))}
           </div>
         </section>
@@ -170,48 +162,44 @@ export function ReferenceSpecimen({
           <h3 id="reference-typography">{zh ? "字体" : "Typography"}</h3>
           <div className="reference-font-grid">
             {system.typography.map((f, i) => (
-              <Card className="reference-font" size="sm" key={i}>
-                <CardHeader>
-                  <div className="reference-font-head">
-                    <strong>{f.family}</strong>
-                    <span
-                      className="reference-font-sample sample-type"
-                      style={{ fontFamily: `${f.family}, ${f.substitute || "sans-serif"}` }}
-                    >
-                      Aa 字 01
-                    </span>
+              <div className="reference-panel reference-font" key={i}>
+                <div className="reference-font-head">
+                  <strong>{f.family}</strong>
+                  <span
+                    className="reference-font-sample sample-type"
+                    style={{ fontFamily: `${f.family}, ${f.substitute || "sans-serif"}` }}
+                  >
+                    Aa 字 01
+                  </span>
+                </div>
+                {f.role && <p>{f.role}</p>}
+                <dl>
+                  <div>
+                    <dt>{zh ? "字重" : "Weight"}</dt>
+                    <dd>{f.weight}</dd>
                   </div>
-                  {f.role && <p>{f.role}</p>}
-                </CardHeader>
-                <CardContent>
-                  <dl>
+                  <div>
+                    <dt>{zh ? "字号" : "Sizes"}</dt>
+                    <dd>{f.sizes}</dd>
+                  </div>
+                  <div>
+                    <dt>{zh ? "行高" : "Line height"}</dt>
+                    <dd>{f.lineHeight}</dd>
+                  </div>
+                  {f.letterSpacing && (
                     <div>
-                      <dt>{zh ? "字重" : "Weight"}</dt>
-                      <dd>{f.weight}</dd>
+                      <dt>{zh ? "字距" : "Letter spacing"}</dt>
+                      <dd>{f.letterSpacing}</dd>
                     </div>
+                  )}
+                  {f.substitute && (
                     <div>
-                      <dt>{zh ? "字号" : "Sizes"}</dt>
-                      <dd>{f.sizes}</dd>
+                      <dt>{zh ? "替代字体" : "Fallback"}</dt>
+                      <dd>{f.substitute}</dd>
                     </div>
-                    <div>
-                      <dt>{zh ? "行高" : "Line height"}</dt>
-                      <dd>{f.lineHeight}</dd>
-                    </div>
-                    {f.letterSpacing && (
-                      <div>
-                        <dt>{zh ? "字距" : "Letter spacing"}</dt>
-                        <dd>{f.letterSpacing}</dd>
-                      </div>
-                    )}
-                    {f.substitute && (
-                      <div>
-                        <dt>{zh ? "替代字体" : "Fallback"}</dt>
-                        <dd>{f.substitute}</dd>
-                      </div>
-                    )}
-                  </dl>
-                </CardContent>
-              </Card>
+                  )}
+                </dl>
+              </div>
             ))}
           </div>
         </section>
@@ -222,34 +210,26 @@ export function ReferenceSpecimen({
           <h3 id={!system.typography?.length ? "reference-typography" : undefined}>
             {zh ? "字号阶梯" : "Type scale"}
           </h3>
-          <Card className="reference-scale-card" size="sm">
-            <CardContent>
-              <div className="reference-type-scale">
-                {system.typeScale.map((step, i) => (
-                  <div key={i}>
-                    <span className="reference-type-role">{step.role}</span>
-                    <span
-                      className="reference-type-preview sample-type"
-                      style={{
-                        fontSize: Math.min(Math.max(Number(step.size) || 14, 12), 64),
-                      }}
-                    >
-                      Aa
-                    </span>
-                    <div className="reference-type-metrics">
-                      <span>{step.size}px</span>
-                      <span>
-                        {zh ? "行高" : "Line height"}: {step.lineHeight ?? "—"}
-                      </span>
-                      <span>
-                        {zh ? "字距" : "Tracking"}: {step.letterSpacing ?? "—"}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+          <div className="reference-type-scale">
+            {system.typeScale.map((step, i) => (
+              <div key={i}>
+                <span className="reference-type-role">{step.role}</span>
+                <span
+                  className="reference-type-preview sample-type"
+                  style={{
+                    fontSize: Math.min(Math.max(Number(step.size) || 14, 12), 64),
+                  }}
+                >
+                  Aa
+                </span>
+                <div className="reference-type-metrics">
+                  <span>{step.size}px</span>
+                  {step.lineHeight != null && <span>LH {step.lineHeight}</span>}
+                  {step.letterSpacing != null && <span>LS {step.letterSpacing}</span>}
+                </div>
               </div>
-            </CardContent>
-          </Card>
+            ))}
+          </div>
         </section>
       )}
 
@@ -257,81 +237,68 @@ export function ReferenceSpecimen({
         <section className="reference-block" id="reference-spacing">
           {system.spacing && (
             <div className="reference-spacing-grid">
-              <Card size="sm">
-                <CardHeader>
-                  <h3>{zh ? "间距与形状" : "Spacing and shape"}</h3>
-                </CardHeader>
-                <CardContent>
-                  <dl>
-                    {Object.entries(system.spacing)
-                      .filter(([k]) => k !== "radius")
-                      .map(([k, v]) => (
-                        <div key={k}>
-                          <dt>
-                            {(
-                              {
-                                baseUnit: zh ? "基础单位" : "Base unit",
-                                density: zh ? "密度" : "Density",
-                                pageMaxWidth: zh ? "页面宽度" : "Page width",
-                                sectionGap: zh ? "区块间距" : "Section gap",
-                                cardPadding: zh ? "内边距" : "Card padding",
-                                elementGap: zh ? "元素间距" : "Element gap",
-                              } as Record<string, string>
-                            )[k] || k}
-                          </dt>
-                          <dd>
-                            <code>
-                              {String(v)}
-                              {k === "baseUnit" ? "px" : ""}
-                            </code>
-                          </dd>
-                        </div>
-                      ))}
-                  </dl>
-                </CardContent>
-              </Card>
+              <div className="reference-panel">
+                <h3>{zh ? "间距与形状" : "Spacing and shape"}</h3>
+                <dl>
+                  {Object.entries(system.spacing)
+                    .filter(([k]) => k !== "radius")
+                    .map(([k, v]) => (
+                      <div key={k}>
+                        <dt>
+                          {(
+                            {
+                              baseUnit: zh ? "基础单位" : "Base unit",
+                              density: zh ? "密度" : "Density",
+                              pageMaxWidth: zh ? "页面宽度" : "Page width",
+                              sectionGap: zh ? "区块间距" : "Section gap",
+                              cardPadding: zh ? "内边距" : "Card padding",
+                              elementGap: zh ? "元素间距" : "Element gap",
+                            } as Record<string, string>
+                          )[k] || k}
+                        </dt>
+                        <dd>
+                          <code>
+                            {String(v)}
+                            {k === "baseUnit" ? "px" : ""}
+                          </code>
+                        </dd>
+                      </div>
+                    ))}
+                </dl>
+              </div>
               {system.spacing.radius && (
-                <Card size="sm">
-                  <CardHeader>
-                    <h4>{zh ? "圆角" : "Corner radius"}</h4>
-                  </CardHeader>
-                  <CardContent>
-                    <dl>
-                      {Object.entries(system.spacing.radius).map(([k, v]) => (
-                        <div key={k}>
-                          <dt>{k}</dt>
-                          <dd>
-                            <code>{v}</code>
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </CardContent>
-                </Card>
+                <div className="reference-panel">
+                  <h4>{zh ? "圆角" : "Corner radius"}</h4>
+                  <dl>
+                    {Object.entries(system.spacing.radius).map(([k, v]) => (
+                      <div key={k}>
+                        <dt>{k}</dt>
+                        <dd>
+                          <code>{v}</code>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
               )}
             </div>
           )}
 
           {(!!system.elevation?.length || system.elevationPhilosophy) && (
-            <Card className="reference-elevation-card" size="sm">
-              <CardHeader>
-                <h3>{zh ? "层次与阴影" : "Elevation"}</h3>
-                {system.elevationPhilosophy && <p>{system.elevationPhilosophy}</p>}
-              </CardHeader>
+            <div className="reference-panel reference-elevation-card">
+              <h3>{zh ? "层次与阴影" : "Elevation"}</h3>
+              {system.elevationPhilosophy && <p>{system.elevationPhilosophy}</p>}
               {!!system.elevation?.length && (
-                <CardContent>
-                  <h4>{zh ? "阴影规则" : "Elevation rules"}</h4>
-                  <dl>
-                    {system.elevation.map((entry, i) => (
-                      <div key={i}>
-                        <dt>{entry.element}</dt>
-                        <dd>{entry.style}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </CardContent>
+                <dl>
+                  {system.elevation.map((entry, i) => (
+                    <div key={i}>
+                      <dt>{entry.element}</dt>
+                      <dd>{entry.style}</dd>
+                    </div>
+                  ))}
+                </dl>
               )}
-            </Card>
+            </div>
           )}
         </section>
       )}
@@ -347,26 +314,18 @@ export function ReferenceSpecimen({
       {(system.layout || system.imagery) && (
         <section className="reference-block reference-prose-grid">
           {system.layout && (
-            <Card size="sm">
-              <CardHeader>
-                <h3 id="reference-layout">{zh ? "页面布局" : "Layout"}</h3>
-              </CardHeader>
-              <CardContent>
-                <p>{system.layout}</p>
-              </CardContent>
-            </Card>
+            <div className="reference-panel">
+              <h3 id="reference-layout">{zh ? "页面布局" : "Layout"}</h3>
+              <p>{system.layout}</p>
+            </div>
           )}
           {system.imagery && (
-            <Card size="sm">
-              <CardHeader>
-                <h3 id={!system.layout ? "reference-layout" : undefined}>
-                  {zh ? "图像与图标" : "Imagery"}
-                </h3>
-              </CardHeader>
-              <CardContent>
-                <p>{system.imagery}</p>
-              </CardContent>
-            </Card>
+            <div className="reference-panel">
+              <h3 id={!system.layout ? "reference-layout" : undefined}>
+                {zh ? "图像与图标" : "Imagery"}
+              </h3>
+              <p>{system.imagery}</p>
+            </div>
           )}
         </section>
       )}
@@ -383,18 +342,14 @@ export function ReferenceSpecimen({
             ]
               .filter(([, list]) => (list as string[] | undefined)?.length)
               .map(([label, list]) => (
-                <Card className="reference-guideline-group" size="sm" key={String(label)}>
-                  <CardHeader>
-                    <h4>{label as string}</h4>
-                  </CardHeader>
-                  <CardContent>
-                    <ul>
-                      {(list as string[] | undefined)?.map((item, i) => (
-                        <li key={i}>{item}</li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
+                <div className="reference-panel reference-guideline-group" key={String(label)}>
+                  <h4>{label as string}</h4>
+                  <ul>
+                    {(list as string[] | undefined)?.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
               ))}
           </div>
         </section>
@@ -402,14 +357,8 @@ export function ReferenceSpecimen({
 
       {system.customSections?.map((section, i) => (
         <section className="reference-block" key={i}>
-          <Card size="sm">
-            <CardHeader>
-              <h3>{section.title}</h3>
-            </CardHeader>
-            <CardContent>
-              <div className="reference-source-text">{section.content}</div>
-            </CardContent>
-          </Card>
+          <h3>{section.title}</h3>
+          <div className="reference-source-text">{section.content}</div>
         </section>
       ))}
 
@@ -419,16 +368,12 @@ export function ReferenceSpecimen({
           {similarItems ? (
             <div className="reference-similar-grid">
               {similarItems.map((entry, index) => (
-                <Card size="sm" key={index}>
-                  <CardHeader>
-                    <strong>{entry.business || entry.name || `#${index + 1}`}</strong>
-                  </CardHeader>
+                <div className="reference-panel" key={index}>
+                  <strong>{entry.business || entry.name || `#${index + 1}`}</strong>
                   {(entry.why || entry.description) && (
-                    <CardContent>
-                      <p>{entry.why || entry.description}</p>
-                    </CardContent>
+                    <p>{entry.why || entry.description}</p>
                   )}
-                </Card>
+                </div>
               ))}
             </div>
           ) : (

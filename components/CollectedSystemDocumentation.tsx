@@ -29,7 +29,6 @@ export function CollectedSystemDocumentation({ row, rows, lang, document, tokens
     sections.push({
       id: 'system-preview',
       title: t('系统预览', 'System preview'),
-      description: t('查看该系统下的实际界面组合与交互表现。', 'Explore live screen compositions and interactive behavior.'),
       content: preview || (system && <SystemStylePreview system={system} lang={lang} gallery="examples" />),
     });
   }
@@ -37,9 +36,6 @@ export function CollectedSystemDocumentation({ row, rows, lang, document, tokens
     sections.push({
       id: 'system-foundations',
       title: row.type === 'tokens' ? t('设计变量', 'Design tokens') : t('基础规范', 'Foundations'),
-      description: row.type === 'tokens'
-        ? t('按颜色、排版、间距与阴影动效分类查看可复用设计变量。', 'Browse reusable design tokens across color, typography, spacing and motion.')
-        : t('颜色、排版、间距、圆角与层次基础规范。', 'Color, typography, spacing, radius and elevation foundations.'),
       content: <>
         {system && <SystemStylePreview system={system} lang={lang} gallery="foundations" />}
         {tokens || (row.type === "tokens" ? document : null)}
@@ -51,7 +47,6 @@ export function CollectedSystemDocumentation({ row, rows, lang, document, tokens
     sections.push({
       id: 'system-components',
       title: t('组件', 'Components'),
-      description: t('浏览此系统收录的独立界面组件规范与源码。', 'Browse standalone interface components and source specifications.'),
       content: <DocumentList rows={rows.filter(item => item.collection === row.collection && item.type === 'component')} lang={lang} />,
     });
   }
@@ -59,7 +54,6 @@ export function CollectedSystemDocumentation({ row, rows, lang, document, tokens
     sections.push({
       id: 'system-components',
       title: t('组件', 'Components'),
-      description: t('实时预览组件实例，并打开对应规范文档。', 'Preview live component specimens and open their specifications.'),
       content: <>
         <SystemStylePreview system={system} lang={lang} gallery="components" />
         <DocumentList rows={components} lang={lang} />
@@ -70,14 +64,12 @@ export function CollectedSystemDocumentation({ row, rows, lang, document, tokens
     sections.push({
       id: 'system-guides',
       title: t('主题目录', 'Topics'),
-      description: t('按基础规范、组件、交互模式与设计变量检索分册文档。', 'Filter platform sub-documents across foundations, components, patterns and tokens.'),
       content: <PlatformDirectory row={row} rows={rows} lang={lang} />,
     });
   }
   sections.push({
     id: 'system-source',
     title: t('原始文档', 'Original document'),
-    description: t('查阅完整归档说明、接入规则与许可证校验信息。', 'Read the complete archived specification, integration rules and provenance.'),
     content: <>
       <div className="collections-actions">{copy}</div>
       {row.type === "tokens" && !tokens ? null : document}
@@ -114,6 +106,8 @@ export function CollectedSystemDocumentation({ row, rows, lang, document, tokens
     [t('形态', 'Format'), row.type === 'tokens' ? 'Design Tokens (JSON)' : system ? 'React / CSS / Markdown' : 'Markdown / CSS'],
     ...(row.license ? [[t('许可', 'License'), row.license] as const] : []),
   ];
+  const primaryTarget = sections.find((section) => section.id === 'system-components' || section.id === 'system-foundations' || section.id === 'system-guides');
+  const jumpAction = primaryTarget && primaryTarget.id !== sections[0]?.id ? primaryTarget : undefined;
   return <DesignSystemDocumentation
     name={entryName}
     description={resolvedDescription}
@@ -121,8 +115,8 @@ export function CollectedSystemDocumentation({ row, rows, lang, document, tokens
     facts={facts}
     sections={sections}
     actions={<>
-      <SystemDocumentLink href={`#${sections[0].id}`} primary>{sections[0].title}</SystemDocumentLink>
-      {download}
+      {jumpAction && <SystemDocumentLink href={`#${jumpAction.id}`} primary>{jumpAction.title}</SystemDocumentLink>}
+      {jumpAction ? download : <SystemDocumentLink href={original} download primary>{t('下载原文件', 'Download original')}</SystemDocumentLink>}
     </>}
   />;
 }

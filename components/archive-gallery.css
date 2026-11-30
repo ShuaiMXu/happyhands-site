@@ -183,16 +183,12 @@
   color: var(--hh-ink);
   scroll-margin-top: 90px;
 }
-.reference-overview-card h3,
-.reference-spacing-grid h3,
-.reference-elevation-card h3,
-.reference-prose-grid h3,
-.reference-block > [data-slot="card"] h3 {
-  margin: 0;
+.reference-overview {
+  display: grid;
+  gap: 8px;
 }
 .reference-overview-head,
-.reference-font-head,
-.reference-component-title {
+.reference-font-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -200,23 +196,37 @@
   gap: 8px 12px;
 }
 .reference-north-star {
-  margin: 6px 0 0;
+  margin: 0;
   color: var(--hh-ink) !important;
-  font-size: 14px;
+  font-size: 16px !important;
   font-weight: 500;
+  line-height: 1.5 !important;
+}
+.reference-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 0.5px solid var(--hh-line);
+  border-radius: var(--hh-radius-card);
+  background: var(--hh-bg-raised);
+  min-width: 0;
+}
+.reference-panel > h3,
+.reference-panel > h4 {
+  margin: 0;
 }
 .reference-swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: 16px 14px;
 }
 .reference-swatch-card {
   min-width: 0;
 }
 .reference-swatch {
-  height: 68px;
+  height: 56px;
   border: 0.5px solid var(--hh-line);
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   border-radius: var(--hh-radius-md);
 }
 .reference-swatch-meta {

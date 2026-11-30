@@ -5,7 +5,6 @@ import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import catalog from "../public/design-how/catalog.json";
 import { Button } from "../packages/ui";
-import { Badge } from "../packages/ui/shadcn/badge";
 import { Button as ShadcnButton } from "../packages/ui/shadcn/button";
 import "./design-how.css";
 import { DesignSystemDocumentation, SystemDocumentLink, type SystemDocumentSection } from "./DesignSystemDocumentation";
@@ -217,15 +216,6 @@ export function DesignHowLibrary({
   function renderDetail() {
     if (!activeDoc) return null;
     const slug = openPath.split("/").at(-1)!.replace(/\.md$/, "");
-    const kind = openPath.startsWith("components/")
-      ? t("组件", "Component")
-      : openPath.startsWith("foundations/")
-        ? t("基础规范", "Foundation")
-        : openPath.startsWith("articles/")
-          ? t("设计系统文章", "Article")
-          : openPath.startsWith("guides/")
-            ? t("使用指南", "Guide")
-            : t("系统总纲", "Overview");
     return (
       <article
         ref={detail}
@@ -234,12 +224,9 @@ export function DesignHowLibrary({
         aria-busy={loading}
       >
         <header className="system-book-detail-head">
-          <div className="system-book-detail-title">
-            <Badge variant="secondary">{kind}</Badge>
-            <h3 ref={heading} tabIndex={-1}>
-              {openPath === "index.md" ? t("系统总纲", "System overview") : title}
-            </h3>
-          </div>
+          <h3 ref={heading} tabIndex={-1}>
+            {openPath === "index.md" ? t("系统总纲", "System overview") : title}
+          </h3>
           <ShadcnButton
             type="button"
             variant="ghost"
@@ -370,7 +357,6 @@ export function DesignHowLibrary({
           {
             id: "system-preview",
             title: t("系统预览", "System preview"),
-            description: t("选择并试用系统中的完整页面示例。", "Choose and try the system’s page examples."),
             content: <>
               <SystemStylePreview system={system} lang={lang} gallery="examples" />
               <div className="system-book-preview-actions">
@@ -397,7 +383,6 @@ export function DesignHowLibrary({
           {
             id: "system-foundations",
             title: t("基础规范", "Foundations"),
-            description: t("颜色、排版、间距、圆角、层级、动效和图标。", "Color, typography, spacing, radius, elevation, motion and icons."),
             content: <>
               <SystemStylePreview
                 system={system}
@@ -424,7 +409,6 @@ export function DesignHowLibrary({
           {
             id: "system-components",
             title: t("组件", "Components"),
-            description: t("试用组件，展开各条目查看设计规范与安装方式。", "Try the components and open an entry for its design specification and installation instructions."),
             content: <>
               <SystemStylePreview
                 system={system}
@@ -443,7 +427,6 @@ export function DesignHowLibrary({
           {
             id: "system-guides",
             title: t("指南与文章", "Guides"),
-            description: t("系统选型、接入与 AI 协作的实践说明。", "Practical notes on choosing, adopting and working with the system."),
             content: <>
               <div className="system-book-list system-book-list--two">
                 {guides.map((doc) =>
@@ -469,10 +452,6 @@ export function DesignHowLibrary({
                 {
                   id: "system-setup",
                   title: t("接入方式", "Setup"),
-                  description: t(
-                    "选择已有项目迁移或新项目初始化，复制完整 AI 协作指令。",
-                    "Choose existing-project migration or new-project setup and copy the AI prompt.",
-                  ),
                   content: setupSection,
                 },
               ] satisfies SystemDocumentSection[])

@@ -1,0 +1,34 @@
+components/CatalogComponentDetail.solid.tsx
+  h_8f87e56e705bcf 150,154-155,159
+components/CollectedSystemDocumentation.tsx
+  h_8f87e56e705bcf 109-110,118-119
+components/DesignComponentSpecimens.tsx
+  h_8f87e56e705bcf 51
+components/DesignDocumentBody.solid.tsx
+  h_8f87e56e705bcf 53-68
+components/DesignHowLibrary.tsx
+  h_8f87e56e705bcf 227-229
+components/ReferenceSpecimen.tsx
+  h_8f87e56e705bcf 87-89,91,94-96,117-129,142-154,165-179,181-189,191-192,194-195,197-198,200-202,213-229,231-232,240-271,273-280,282,288-290,292-299,301,317-320,323-328,345-352,360-361,371-372,374,376
+components/archive-gallery.css
+  h_8f87e56e705bcf 186-188,191,199,201,203-216,220-221,227,229
+components/design-document.css
+  h_8f87e56e705bcf 27-32
+components/design-how.css
+  h_8f87e56e705bcf 354-362
+systems/lime/main.tsx
+  h_8f87e56e705bcf 5,39,52-57
+systems/quartz/main.tsx
+  h_8f87e56e705bcf 5,37,50-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3d42505315c6ff9913e4612e66a20ede4b334484",
+  "prompts": {},
+  "humans": {
+    "h_8f87e56e705bcf": {
+      "author": "ShuaiMXu <49175785+ShuaiMXu@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,14 +1,14 @@
 import { applyResourceMetadata, systemSeo } from "../packages/ui/resource-seo";
-import { Input } from "../packages/ui";
 import React, { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import catalog from "../public/design-how/catalog.json";
 import { Button } from "../packages/ui";
+import { Badge } from "../packages/ui/shadcn/badge";
 import { Button as ShadcnButton } from "../packages/ui/shadcn/button";
 import "./design-how.css";
-import { DesignSystemDocumentation, SystemDocumentLink } from "./DesignSystemDocumentation";
+import { DesignSystemDocumentation, SystemDocumentLink, type SystemDocumentSection } from "./DesignSystemDocumentation";
 import { SystemDocumentCode, SystemDocumentMarkdownCode } from "./SystemDocumentCode";
 import { SystemStylePreview } from "./SystemStylePreview";
 
@@ -58,11 +58,15 @@ export function DesignHowLibrary({
   lang,
   description,
   useCase,
+  standalone = false,
+  setupSection,
 }: {
   system: string;
   lang: string;
   description?: string;
   useCase?: string;
+  standalone?: boolean;
+  setupSection?: React.ReactNode;
 }) {
   const data = catalog.systems.find((s) => s.id === system)!;
   const zh = lang === "zh",
@@ -106,8 +110,8 @@ export function DesignHowLibrary({
   }, []);
 
   useEffect(() => {
-    applyResourceMetadata(systemSeo(data, activeDoc), lang);
-  }, [system, activeDoc, lang]);
+    if (!standalone) applyResourceMetadata(systemSeo(data, activeDoc), lang);
+  }, [system, activeDoc, lang, standalone]);
 
   useEffect(() => {
     if (!openPath) {
@@ -230,10 +234,8 @@ export function DesignHowLibrary({
         aria-busy={loading}
       >
         <header className="system-book-detail-head">
-          <div>
-            <p className="design-how-kicker">
-              {data.name} / {kind}
-            </p>
+          <div className="system-book-detail-title">
+            <Badge variant="secondary">{kind}</Badge>
             <h3 ref={heading} tabIndex={-1}>
               {openPath === "index.md" ? t("系统总纲", "System overview") : title}
             </h3>
@@ -244,7 +246,7 @@ export function DesignHowLibrary({
             className="system-book-close"
             onClick={closeDetail}
           >
-            {t("收起", "Collapse")} <span aria-hidden="true">×</span>
+            {t("收起", "Collapse")}
           </ShadcnButton>
         </header>
         {openPath.startsWith("foundations/") && slug !== "anti-slop" && (
@@ -462,7 +464,19 @@ export function DesignHowLibrary({
                 : null}
             </>,
           },
-
+          ...(setupSection
+            ? ([
+                {
+                  id: "system-setup",
+                  title: t("接入方式", "Setup"),
+                  description: t(
+                    "选择已有项目迁移或新项目初始化，复制完整 AI 协作指令。",
+                    "Choose existing-project migration or new-project setup and copy the AI prompt.",
+                  ),
+                  content: setupSection,
+                },
+              ] satisfies SystemDocumentSection[])
+            : []),
         ]}
         footer={<footer className="design-how-source">
             {t("原始文档与组件来源：", "Original documents and components: ")}

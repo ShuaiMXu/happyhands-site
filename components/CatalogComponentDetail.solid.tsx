@@ -100,11 +100,14 @@ function CatalogComponentDetail(props: { data: DetailProps }) {
         toolbar={<Show when={item().id === 'expandable'}>
           <label class="component-preview-select">
             <span>{t('示例', 'Example')}</span>
-            <select class="hh-select-native" value={example()} onChange={event => setExample(event.currentTarget.value)}>
-              <option value="meeting">{t('会议', 'Meeting')}</option>
-              <option value="product">{t('商品', 'Product')}</option>
-              <option value="weather">{t('天气', 'Weather')}</option>
-            </select>
+            <span class="hh-select-native-wrap">
+              <select class="hh-select-native" value={example()} onChange={event => setExample(event.currentTarget.value)}>
+                <option value="meeting">{t('会议', 'Meeting')}</option>
+                <option value="product">{t('商品', 'Product')}</option>
+                <option value="weather">{t('天气', 'Weather')}</option>
+              </select>
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </span>
           </label>
         </Show>}
         sandbox={item().id === 'bg-image-texture' ? 'allow-scripts allow-downloads' : 'allow-scripts'}
@@ -113,18 +116,14 @@ function CatalogComponentDetail(props: { data: DetailProps }) {
   );
 
   const sourcePanel = () => (
-    <>
+    <div class="component-source-stack">
       <div class="collections-actions">
         <a class="hh-button catalog-download" href={item().source} download>{t('下载源码清单', 'Download source registry')}</a>
         <Show when={item().demoSource}><a class="hh-button" href={item().demoSource || undefined} download>{t('下载示例源码', 'Download demo source')}</a></Show>
       </div>
-      <Collapsible class="upstream-description">
-        <CollapsibleTrigger class="document-disclosure">{t('上游组件说明（英文）', 'Component description')}</CollapsibleTrigger>
-        <CollapsiblePanel><p>{item().description}</p></CollapsiblePanel>
-      </Collapsible>
       <Switch fallback={<p role="status">{t('正在读取源码…', 'Loading source…')}</p>}>
         <Match when={source()?.error}>
-          <div role="alert">
+          <div role="alert" class="component-integration-card">
             <p>{t('源码读取失败，请重试或下载文件。', 'Source could not load. Retry or download the file.')}</p>
             <Button class="hh-button" onClick={() => setRetry(value => value + 1)}>{t('重试', 'Retry')}</Button>
           </div>
@@ -135,31 +134,43 @@ function CatalogComponentDetail(props: { data: DetailProps }) {
           </Show>
         </Match>
       </Switch>
-    </>
+      <Collapsible class="upstream-description component-integration-card">
+        <CollapsibleTrigger class="document-disclosure">{t('上游组件说明（英文）', 'Component description')}</CollapsibleTrigger>
+        <CollapsiblePanel><p>{item().description}</p></CollapsiblePanel>
+      </Collapsible>
+    </div>
   );
 
   const integration = () => (
-    <>
+    <div class="component-integration-stack">
       <Show when={!item().aliasOf}>
         <ShadcnInstall url={new URL(item().source, 'https://happyhands.cc').href} lang={props.data.lang} />
       </Show>
-      <h3>{t('接入前核对', 'Before integration')}</h3>
-      <dl class="integration-facts">
-        <div><dt>{t('源码版本', 'Revision')}</dt><dd><code>{item().revision}</code></dd></div>
-        <div><dt>{t('许可', 'License')}</dt><dd><a href="/components/cult-ui/LICENSE.txt">MIT / Cult UI / Jordan Gilliam</a></dd></div>
-        <div><dt>{t('运行依赖', 'Runtime dependencies')}</dt><dd>{item().dependencies.join(', ') || t('注册表未额外声明；仍需 React 与 Tailwind 环境。', 'No additional packages declared; React and Tailwind are still required.')}</dd></div>
-        <div><dt>{t('组件依赖', 'Registry dependencies')}</dt><dd>{item().registryDependencies.join(', ') || t('无额外声明', 'None declared')}</dd></div>
-      </dl>
-      <p>{t('本站预览与目标项目的正式接入分别验证。先匹配项目技术栈和设计规范，再决定是否采用。', 'Verify previews and target integration separately. Match the project stack and design rules before adoption.')}</p>
-      <h3>{t('交给项目代理', 'Guidance for your project agent')}</h3>
-      <Textarea class="hh-textarea" aria-label={t('接入说明', 'Integration guidance')} readonly value={guidance()} rows={10} />
-      <div class="catalog-actions">
-        <Button class="hh-button" onClick={copy}>{t('复制接入说明', 'Copy guidance')}</Button>
-        <a href="/components/cult-ui/catalog.json" download>{t('下载 Harness 组件目录', 'Download Harness catalog')}</a>
-      </div>
-      <p role="status">{notice()}</p>
-      <p class="catalog-footnote">{t('目录可供 Harness 读取；当前未连接自动选用或自动安装。', 'The catalog is readable by Harness; automatic selection and installation are not connected.')}</p>
-    </>
+      <section class="component-integration-card">
+        <div class="component-integration-head">
+          <h3>{t('接入前核对', 'Before integration')}</h3>
+          <p>{t('本站预览与目标项目的正式接入分别验证。先匹配项目技术栈和设计规范，再决定是否采用。', 'Verify previews and target integration separately. Match the project stack and design rules before adoption.')}</p>
+        </div>
+        <dl class="integration-facts">
+          <div><dt>{t('源码版本', 'Revision')}</dt><dd><code>{item().revision}</code></dd></div>
+          <div><dt>{t('许可', 'License')}</dt><dd><a href="/components/cult-ui/LICENSE.txt">MIT / Cult UI / Jordan Gilliam</a></dd></div>
+          <div><dt>{t('运行依赖', 'Runtime dependencies')}</dt><dd>{item().dependencies.join(', ') || t('注册表未额外声明；仍需 React 与 Tailwind 环境。', 'No additional packages declared; React and Tailwind are still required.')}</dd></div>
+          <div><dt>{t('组件依赖', 'Registry dependencies')}</dt><dd>{item().registryDependencies.join(', ') || t('无额外声明', 'None declared')}</dd></div>
+        </dl>
+      </section>
+      <section class="component-integration-card">
+        <div class="component-integration-head">
+          <h3>{t('交给项目代理', 'Guidance for your project agent')}</h3>
+          <p>{t('目录可供 Harness 读取；当前未连接自动选用或自动安装。', 'The catalog is readable by Harness; automatic selection and installation are not connected.')}</p>
+        </div>
+        <Textarea class="hh-textarea" aria-label={t('接入说明', 'Integration guidance')} readonly value={guidance()} rows={8} />
+        <div class="catalog-actions">
+          <Button class="hh-button" data-variant="primary" onClick={copy}>{t('复制接入说明', 'Copy guidance')}</Button>
+          <a class="hh-button" href="/components/cult-ui/catalog.json" download>{t('下载 Harness 组件目录', 'Download Harness catalog')}</a>
+          <span role="status">{notice()}</span>
+        </div>
+      </section>
+    </div>
   );
 
   return (

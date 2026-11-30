@@ -114,9 +114,10 @@
   overflow-wrap: break-word;
 }
 .design-how-prose :is(h2, h3, h4, h5, h6) {
-  font-size: 17px;
-  line-height: 1.45;
-  margin: 26px 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 24px 0 10px;
 }
 .design-how-prose :is(p, ul, ol, blockquote) {
   margin: 16px 0;
@@ -315,7 +316,7 @@ body:has(.design-how-library) .library-heading {
   background: transparent;
   color: var(--hh-ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   text-align: start;
   cursor: pointer;
@@ -364,7 +365,7 @@ body:has(.design-how-library) .library-heading {
   min-height: 44px;
   padding: 7px 8px;
   color: var(--hh-ink);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
 }
 .system-book-component-grid .system-book-entry-open:hover { color: var(--hh-brand-text); }
@@ -403,8 +404,8 @@ body:has(.design-how-library) .library-heading {
   appearance: none;
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 0;
+  min-height: 44px;
+  padding: 0 8px;
   border: 0;
   background: transparent;
   color: var(--hh-ink-muted);
@@ -412,7 +413,8 @@ body:has(.design-how-library) .library-heading {
   font-size: 12px;
   cursor: pointer;
 }
-.system-book-text-button:hover { color: var(--hh-ink); text-decoration: underline; text-underline-offset: 4px; }
+.system-book-text-button:hover { color: var(--hh-ink); text-decoration: none; }
+.system-book-preview-actions a { min-height: 44px; }
 .system-book-detail {
   margin-top: 24px;
   padding: 22px 24px 24px;
@@ -429,11 +431,15 @@ body:has(.design-how-library) .library-heading {
   padding-bottom: 14px;
   border-bottom: 0.5px solid var(--hh-line);
 }
+.system-book-detail-title {
+  display: grid;
+  gap: 8px;
+}
 .system-book-detail-head h3 {
   margin: 0;
-  font-size: 26px;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
   font-weight: 500;
 }
 .system-book-close {
@@ -441,10 +447,10 @@ body:has(.design-how-library) .library-heading {
   gap: 6px;
   align-items: center;
   flex: none;
-  min-height: 34px;
-  padding: 0 10px;
+  min-height: 44px;
+  padding: 0 12px;
   border: 0.5px solid var(--hh-line-strong);
-  border-radius: var(--hh-radius-sm);
+  border-radius: var(--hh-radius-md);
   background: var(--hh-bg);
   color: var(--hh-ink);
   font: 12px var(--hh-font-sans);

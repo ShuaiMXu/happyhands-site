@@ -1,0 +1,19 @@
+[Unit]
+Description=Pull verified HappyHands preview artifact
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=hh-preview-deploy
+Group=hh-preview-deploy
+UMask=0022
+Environment=PYTHONDONTWRITEBYTECODE=1
+LoadCredential=github-token:/etc/happyhands-preview/github-token
+ExecStart=/usr/bin/python3 /usr/local/libexec/happyhands-preview-deploy.py --root /srv/happyhands-preview-cd --token-file %d/github-token --verify-preview
+TimeoutStartSec=12min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/happyhands-preview-cd

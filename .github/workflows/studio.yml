@@ -2,7 +2,7 @@ name: Studio validation
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, deploy/johor-preview]
 permissions:
   contents: read
 jobs:
@@ -40,13 +40,33 @@ jobs:
           npm run preview -- --port 4173 --strictPort &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for attempt in {1..30}; do
+          for _ in {1..30}; do
             if curl --fail --silent http://127.0.0.1:4173/apps/portal/ > /dev/null; then break; fi
             sleep 1
           done
-          export BROWSER_PATH="$(node -p "require('playwright-core').chromium.executablePath()")"
+          BROWSER_PATH="$(node -p "require('playwright-core').chromium.executablePath()")"
+          export BROWSER_PATH
           npm run test:design-md:publish:browser
           node tests/directory-layout-browser.mjs
           SITE_URL=http://127.0.0.1:4173 npm run test:systems:documentation
           node --import tsx tests/component-collections-browser.mjs
           SITE_URL=http://127.0.0.1:4173 node tests/online-review-browser.mjs
+
+      - name: Verify and package Johor preview
+        if: github.event_name == 'push' && github.ref == 'refs/heads/deploy/johor-preview' && github.repository == 'ShuaiMXu/happyhands-site'
+        run: |
+          python3 -m unittest discover -s ops/johor-preview -v
+          test ! -e dist/skillry-full
+          test -z "$(find dist -type l -print -quit)"
+          node -e 'const r=require("./dist/release.json"); if(r.revision!==process.env.GITHUB_SHA || r.dirty!==false) process.exit(1)'
+          tar -czf "$RUNNER_TEMP/preview-dist.tar.gz" dist
+          test "$(wc -c < "$RUNNER_TEMP/preview-dist.tar.gz")" -lt 1073741824
+      - name: Publish tested preview artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/deploy/johor-preview' && github.repository == 'ShuaiMXu/happyhands-site'
+        uses: actions/upload-artifact@v4
+        with:
+          name: johor-preview-dist
+          path: ${{ runner.temp }}/preview-dist.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

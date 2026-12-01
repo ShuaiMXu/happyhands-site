@@ -25,7 +25,7 @@ export function SourceDesignPreview({
           target="_top"
           href={`/components/?provider=design-md&design=${source.slug}`}
         >
-          {zh ? "查看 Design.md" : "View Design.md"} →
+          {zh ? "查看 Design.md" : "View Design.md"}
         </a>
       </div>
       <p>

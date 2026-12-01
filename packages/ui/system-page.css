@@ -49,7 +49,8 @@ body:has(.system-landing main, .happyhands-document-page) {
   font-weight: 500;
 }
 .system-landing :is(p, dd) a:hover {
-  text-decoration: underline;
+  text-decoration: none;
+  color: var(--hh-ink);
 }
 .system-landing :is(button, input, select, textarea) {
   font: inherit;
@@ -80,7 +81,7 @@ body:has(.system-landing main, .happyhands-document-page) {
 .system-breadcrumb [aria-current] {
   color: var(--hh-ink);
 }
-.system-landing section {
+.system-landing section:not(.system-book-section):not(.token-specimens):not(.platform-directory) {
   padding: var(--section-space) 0;
   border-bottom: 0.5px solid var(--hh-line);
   scroll-margin-top: 96px;

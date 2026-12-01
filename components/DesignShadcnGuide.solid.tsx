@@ -33,9 +33,6 @@ function Guide(props: { data: Props }) {
   return <Collapsible class="resource-shadcn-guide">
     <CollapsibleTrigger class="document-disclosure">{zh() ? '在 shadcn/ui 中使用' : 'Use in shadcn/ui'}</CollapsibleTrigger>
     <CollapsiblePanel>
-      <p>{zh()
-        ? '这是组件与令牌映射。将令牌合并到目标主题，再对照原规范检查状态。未提供的令牌使用示例默认值。'
-        : 'This maps components and tokens. Merge the tokens into the target theme and check states against the original guidelines. Missing tokens use example defaults.'}</p>
       <Show when={components().length}>
         <h4>{zh() ? '相应的 shadcn 基础组件' : 'Matching shadcn primitives'}</h4>
         <pre tabindex={0}><code>{`npx shadcn@latest add ${components().join(' ')}`}</code></pre>

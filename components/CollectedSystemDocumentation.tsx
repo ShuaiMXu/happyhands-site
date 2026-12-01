@@ -45,7 +45,8 @@ export function CollectedSystemDocumentation({ row, rows, lang, document, tokens
   }
   if (row.collection === "beautiful-ui") {
     sections.push({
-      id: 'system-components', title: t('组件', 'Components'),
+      id: 'system-components',
+      title: t('组件', 'Components'),
       content: <DocumentList rows={rows.filter(item => item.collection === row.collection && item.type === 'component')} lang={lang} />,
     });
   }
@@ -81,14 +82,41 @@ export function CollectedSystemDocumentation({ row, rows, lang, document, tokens
     'meridian-mono': ['面向运行监控和数据工具的设计系统。', 'A design system for operations monitoring and data tools.'],
     'meridian-slate': ['面向开发者工具的设计系统，涵盖运行会话、部署与环境管理。', 'A design system for developer tools, with sessions, deployments and environment management.'],
   };
+  const namedDescriptions: Record<string, [string, string]> = {
+    'Material 3': ['Google Material Design 3 设计令牌、动态色彩与跨平台规范。', 'Google Material Design 3 tokens, tonal surfaces and cross-platform guidelines.'],
+    'Apple HIG': ['Apple Human Interface Guidelines 平台基础、组件与系统交互规范。', 'Apple Human Interface Guidelines across platforms, foundations, components and patterns.'],
+    'Beautiful UI': ['面向 AI 代理界面、任务流与代码展示的组件集合。', 'Interface components for AI agent workflows, task progress and code presentation.'],
+    'Mobbin': ['公开设计模式与配色参考文档。', 'Public design pattern and color reference documentation.'],
+    'Ant Design Mobile': ['面向移动端 Web 应用的组件设计变量规范。', 'Design token specifications for mobile web applications.'],
+    'TDesign Mobile': ['企业级移动端组件库设计变量与主题令牌。', 'Enterprise mobile component library tokens and theme variables.'],
+    'NutUI': ['京东风格的移动端组件设计变量集合。', 'Mobile component design token collection.'],
+    'Vant': ['轻量移动端组件库设计变量与基础令牌。', 'Lightweight mobile component library design tokens.'],
+    'Varlet': ['基于 Material 风格的移动端组件设计变量体系。', 'Material-inspired mobile component design token system.'],
+  };
+  const entryName = systemEntryName(row);
+  const resolvedDescription = system && descriptions[system]
+    ? t(...descriptions[system])
+    : namedDescriptions[entryName]
+      ? t(...namedDescriptions[entryName])
+      : row.summary || undefined;
+  let sourceHost = source || '';
+  try { sourceHost = source ? new URL(source).hostname.replace(/^www\./, '') : ''; } catch { /* keep raw */ }
+  const facts: Array<readonly [string, string]> = [
+    ...(sourceHost ? [[t('来源', 'Source'), sourceHost] as const] : []),
+    [t('形态', 'Format'), row.type === 'tokens' ? 'Design Tokens (JSON)' : system ? 'React / CSS / Markdown' : 'Markdown / CSS'],
+    ...(row.license ? [[t('许可', 'License'), row.license] as const] : []),
+  ];
+  const primaryTarget = sections.find((section) => section.id === 'system-components' || section.id === 'system-foundations' || section.id === 'system-guides');
+  const jumpAction = primaryTarget && primaryTarget.id !== sections[0]?.id ? primaryTarget : undefined;
   return <DesignSystemDocumentation
-    name={systemEntryName(row)}
-    description={system && descriptions[system] ? t(...descriptions[system]) : undefined}
+    name={entryName}
+    description={resolvedDescription}
     lang={lang}
+    facts={facts}
     sections={sections}
     actions={<>
-      <SystemDocumentLink href={`#${sections[0].id}`} primary>{sections[0].title}</SystemDocumentLink>
-      {download}
+      {jumpAction && <SystemDocumentLink href={`#${jumpAction.id}`} primary>{jumpAction.title}</SystemDocumentLink>}
+      {jumpAction ? download : <SystemDocumentLink href={original} download primary>{t('下载原文件', 'Download original')}</SystemDocumentLink>}
     </>}
   />;
 }

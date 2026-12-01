@@ -51,12 +51,12 @@ function DirectoryComponentDetail(props: { data: DirectoryDetailProps }) {
     </ComponentDetailPreview>
   );
   const source = () => (
-    <>
+    <div class="component-source-stack">
       <div class="collections-actions">
         <a class="hh-button" href={'/' + props.data.path} download>{t('下载原文件', 'Download original')}</a>
         <Button class="hh-button" onClick={copy}>{t('复制原文', 'Copy source')}</Button>
+        <span role="status">{notice()}</span>
       </div>
-      <p role="status">{notice()}</p>
       <Show when={props.data.path.endsWith('.md')} fallback={
         <Show when={files().length > 0} fallback={<pre class="directory-source" tabindex="0"><code>{props.data.content}</code></pre>}>
           <ComponentSourceFiles files={files()} lang={props.data.lang} />
@@ -64,12 +64,14 @@ function DirectoryComponentDetail(props: { data: DirectoryDetailProps }) {
       }>
         <DesignDocumentBody text={props.data.content} lang={props.data.lang} />
       </Show>
-    </>
+    </div>
   );
   const install = () => (
-    <Show when={props.data.installUrl} keyed>
-      {url => <ShadcnInstall url={url} lang={props.data.lang} />}
-    </Show>
+    <div class="component-integration-stack">
+      <Show when={props.data.installUrl} keyed>
+        {url => <ShadcnInstall url={url} lang={props.data.lang} />}
+      </Show>
+    </div>
   );
   return <ResourceTabs
     tabs={tabs()}

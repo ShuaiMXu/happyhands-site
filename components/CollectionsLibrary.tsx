@@ -425,15 +425,19 @@ export function CollectionsLibrary({
           </div>
           {copyError && <p role="alert">{copyError}</p>}
           {selected.installation && (
-            <details className="collections-install">
-              <summary>{zh ? "安装到项目" : "Install in your project"}</summary>
-              <pre>npx shadcn@latest add {selected.installation.url}</pre>
+            <section className="collections-install component-integration-card">
+              <h3>{zh ? "安装到项目" : "Install in your project"}</h3>
+              <SystemDocumentCode
+                source={`npx shadcn@latest add ${selected.installation.url}`}
+                lang={lang}
+                label="shadcn"
+              />
               <p>
                 {zh
                   ? "先核对目标框架、依赖与许可证；此页面不会执行安装。"
                   : "Check target framework, dependencies and license. This page does not run installation commands."}
               </p>
-            </details>
+            </section>
           )}
           {loadError ? (
             <div role="alert">
@@ -465,19 +469,21 @@ export function CollectionsLibrary({
               )}
               {(selected.type === "tokens" || selected.path.endsWith(".css") || selected.path.endsWith("mobbin-archive/colors.md")) && <TokenSpecimens content={selected.path.endsWith("/baseline.css")?tokenContext:content} context={tokenContext} zh={zh}/> }
               {selected.path.endsWith("material3/DESIGN.md") && tokenContext && <TokenSpecimens content={tokenContext} zh={zh}/>}
-              {selected.type === "design-md" && (
+              {selected.type === "design-md" ? (
                 <>
-                  <DesignShadcnGuide markdown={content} lang={lang} />
+                  {sourceDocument}
                   <DesignComponentSpecimens markdown={content} lang={lang} referenceName={selected.name} />
+                  <DesignShadcnGuide markdown={content} lang={lang} />
                 </>
+              ) : (
+                <details
+                  open={!previewFor(selected)}
+                  className="directory-source"
+                >
+                  <summary className="document-disclosure"><span>{zh ? "规范与源码" : "Guidelines and source"}</span></summary>
+                  {sourceDocument}
+                </details>
               )}
-              <details
-                open={!previewFor(selected)}
-                className="directory-source"
-              >
-                <summary>{zh ? "规范与源码" : "Guidelines and source"}</summary>
-                {sourceDocument}
-              </details>
             </>
           )}
           </>}

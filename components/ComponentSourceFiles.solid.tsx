@@ -17,9 +17,9 @@ export function ComponentSourceFiles(props: { files: SourceFile[]; lang: string 
   const t = (zh: string, en: string) => props.lang === 'zh' ? zh : en;
   const [status, setStatus] = createSignal<{ path: string; message: string }>();
   return <div class="component-source-files">
-    <For each={props.files}>{file => (
-      <Collapsible class="component-source-file" defaultOpen={props.files.length === 1}>
-        <CollapsibleTrigger class="document-disclosure">{file.path}</CollapsibleTrigger>
+    <For each={props.files}>{(file, index) => (
+      <Collapsible class="component-source-file" defaultOpen={index() === 0}>
+        <CollapsibleTrigger class="document-disclosure"><code>{file.path}</code></CollapsibleTrigger>
         <CollapsiblePanel>
           <div class="component-source-file-actions">
             <Button class="hh-button" onClick={async () => {

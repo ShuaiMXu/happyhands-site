@@ -158,20 +158,24 @@ export function ArchiveGallery({ lang }: { lang: string }) {
           </ResourceDetailHeader>
           <ResourceDetailContent key={selected.slug} lang={lang}>
             <div className="resource-detail-preview" id="reference-original">
-              {selected.video ? <video
-                key={`${selected.slug}:${videoRetry}`}
-                onError={() => setVideoFailed(true)}
-                controls
-                playsInline
-                preload="metadata"
-                poster={archiveCover(selected, true) || undefined}
-                src={selected.video}
-                aria-label={
-                  zh
-                    ? `${selected.name} 整页预览`
-                    : `${selected.name} full-page preview`
-                }
-              /> : archiveCover(selected, true) ? <img src={archiveCover(selected, true)!} alt={selected.name} style={{width:'100%',height:'auto',maxHeight:420,objectFit:'contain',display:'block'}} /> : <p>{zh ? "此参考暂无封面，完整文档可在资料与下载中查看。" : "No cover is available. Read the complete document in Files & downloads."}</p>}
+              {(selected.video || archiveCover(selected, true)) ? (
+                <div className="reference-media-frame">
+                  {selected.video ? <video
+                    key={`${selected.slug}:${videoRetry}`}
+                    onError={() => setVideoFailed(true)}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster={archiveCover(selected, true) || undefined}
+                    src={selected.video}
+                    aria-label={
+                      zh
+                        ? `${selected.name} 整页预览`
+                        : `${selected.name} full-page preview`
+                    }
+                  /> : <img src={archiveCover(selected, true)!} alt={selected.name} className="reference-cover-image" />}
+                </div>
+              ) : <p className="reference-empty-media">{zh ? "此参考暂无封面，完整文档可在资料与下载中查看。" : "No cover is available. Read the complete document in Files & downloads."}</p>}
               {videoFailed && (
                 <div role="alert" className="archive-detail-error">
                   <p>
@@ -206,8 +210,8 @@ export function ArchiveGallery({ lang }: { lang: string }) {
                   </Button>
                 </div>
               )}
-              {(selected.source === 'designmd.app' || system) && <DesignDocumentPreview key={selected.slug} slug={selected.slug} lang={lang} system={system||undefined} referenceName={selected.name} sourceHref="#reference-original" supplement={selected.source !== 'designmd.app'}/>}
               {system && <ReferenceSpecimen system={system} lang={lang} referenceName={selected.name} sourceHref="#reference-original" />}
+              {(selected.source === 'designmd.app' || system) && <DesignDocumentPreview key={selected.slug} slug={selected.slug} lang={lang} system={system||undefined} referenceName={selected.name} sourceHref="#reference-original" supplement={selected.source !== 'designmd.app'}/>}
             </div>
             <ResourceExport
               key={selected.slug}

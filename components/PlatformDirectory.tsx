@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button } from "../packages/ui";
+import { Button, Input } from "../packages/ui";
 import { resourceHref, type ResourceEntry } from "./resource-directory";
 import { platformFor } from "./platform-directory";
 import groups from "../public/resources/v1/platform-groups.json";
@@ -43,9 +43,10 @@ export function PlatformDirectory({
     <section className="platform-directory" aria-label={platform.name}>
       <label className="platform-topic-search">
         {zh ? "搜索平台内的主题" : "Search topics in this platform"}
-        <input
+        <Input
           type="search"
           value={query}
+          placeholder={zh ? "按主题名称过滤" : "Filter by topic name"}
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>

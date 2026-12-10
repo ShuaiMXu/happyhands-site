@@ -1,12 +1,9 @@
 import "../../packages/ui/pinui/site-footer.css";
 import {setupThemeTransition} from "../../packages/ui/pinui/theme-transition";
-import {ResourceDirectory} from '../../components/ResourceDirectory';
 import {setupBackToTop} from './back-to-top.js';
 import {createFeedback} from './feedback.js';
 import "../../packages/ui/resource-image-hover.css";
-import { ResourceToolPanels } from '../../packages/ui/ResourceToolPanels';
 import { populateGitHubStars } from './github-stars.js';
-import { ResourceFeedControls } from "./ResourceFeedControls";
 import { applySiteMetadata } from "../../packages/ui/site-seo";
 import {setupSiteMenu} from '../../packages/ui/site-menu.ts';
 import '../../packages/ui/icons.css';
@@ -25,7 +22,8 @@ import { repositories, heroScreens } from './content.js';
 import { startWhirl } from './whirl.js';
 import { portalContent } from './render-content.js';
 import { portalFooter } from './render-footer.js';
-import { setupResourceFeed, syncResourceFeedTheme } from './resource-feed.js';
+import { syncResourceFeedTheme } from './resource-feed.js';
+import { setupResourceFeed } from './resource-feed-client.js';
 import './resource-feed.css';
 let disposeResourceFeed;
 import './resource-covers.css';
@@ -153,7 +151,7 @@ function renderContent() {
     const previous=disposeResourceFeed?.snapshot?.();
     disposeResourceFeed?.();
     content.innerHTML = portalContent(lang);
-    disposeResourceFeed = setupResourceFeed(content, ResourceFeedControls, ResourceToolPanels,previous,ResourceDirectory);
+    disposeResourceFeed = setupResourceFeed(content, previous);
   }
 
   // footer

@@ -1,4 +1,4 @@
-import { githubStarsSnapshot } from '../../packages/ui/github-stars-snapshot.js';
+import { githubStarsSnapshot, parseGitHubStarsPayload } from '../../packages/ui/github-stars-snapshot.js';
 let request;
 
 export async function populateGitHubStars(link, repository, language) {
@@ -15,7 +15,7 @@ export async function populateGitHubStars(link, repository, language) {
   render(githubStarsSnapshot);
   request ??= fetch('/api/github-stars', { signal: AbortSignal.timeout(7000) })
     .then(response => { if (!response.ok) throw Error('Unavailable'); return response.json(); })
-    .then(data => data.repository === repository && Number.isSafeInteger(data.count) && data.count >= 0 && Number.isFinite(Date.parse(data.checkedAt)) ? data : githubStarsSnapshot)
+    .then(data => parseGitHubStarsPayload(data) ?? githubStarsSnapshot)
     .catch(() => githubStarsSnapshot);
   render(await request);
 }

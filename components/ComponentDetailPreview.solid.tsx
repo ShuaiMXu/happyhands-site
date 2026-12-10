@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { Button } from '@ui-sdk/solid/button';
-import { createEffect, createSignal, onCleanup, onSettled, Show } from 'solid-js';
+import { createEffect, createSignal, onSettled, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { replacePreviewLocation } from '../packages/ui/preview-location';
 
@@ -36,27 +36,29 @@ export function ComponentDetailPreview(props: {
       if (typeof next === 'number' && Number.isFinite(next)) setHeight(Math.max(320, Math.min(900, Math.ceil(next + 24))));
     };
     window.addEventListener('message', resize);
-    onCleanup(() => window.removeEventListener('message', resize));
+    return () => window.removeEventListener('message', resize);
   });
 
   return <div class="component-detail-preview">
-    <Show when={props.src}>
+    <Show when={props.src || props.toolbar || props.hint}>
       <div class="component-preview-bar">
         <div class="component-preview-context">
           {props.toolbar}
           {props.hint && <span>{props.hint}</span>}
         </div>
-        <div class="component-preview-actions">
-          <Button class="hh-button" aria-pressed={narrow() ? 'true' : 'false'} onClick={() => setNarrow(value => !value)}>
-            {t('手机宽度', 'Phone width')}
-          </Button>
-          <Button class="hh-button" onClick={() => { if (props.src) reset(props.src); }}>
-            {t('重置', 'Reset')}
-          </Button>
-        </div>
+        <Show when={props.src}>
+          <div class="component-preview-actions">
+            <Button class="hh-button" aria-pressed={narrow() ? 'true' : 'false'} onClick={() => setNarrow(value => !value)}>
+              {t('手机宽度', 'Phone width')}
+            </Button>
+            <Button class="hh-button" onClick={() => { if (props.src) reset(props.src); }}>
+              {t('重置', 'Reset')}
+            </Button>
+          </div>
+        </Show>
       </div>
     </Show>
-    <div class={`component-preview-surface${narrow() ? ' is-phone-width' : ''}`}>
+    <div class={`component-preview-surface${narrow() ? ' is-phone-width' : ''}${props.inline ? ' is-inline-preview' : ''}`}>
       <Show when={props.src} fallback={
         props.inline ? props.children : <img class="component-detail-image" src={props.cover} alt="" />
       }>

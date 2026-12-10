@@ -1,5 +1,4 @@
 import { applyResourceMetadata, systemSeo } from "../packages/ui/resource-seo";
-import { Input } from "../packages/ui";
 import React, { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -8,7 +7,7 @@ import catalog from "../public/design-how/catalog.json";
 import { Button } from "../packages/ui";
 import { Button as ShadcnButton } from "../packages/ui/shadcn/button";
 import "./design-how.css";
-import { DesignSystemDocumentation, SystemDocumentLink } from "./DesignSystemDocumentation";
+import { DesignSystemDocumentation, SystemDocumentLink, type SystemDocumentSection } from "./DesignSystemDocumentation";
 import { SystemDocumentCode, SystemDocumentMarkdownCode } from "./SystemDocumentCode";
 import { SystemStylePreview } from "./SystemStylePreview";
 
@@ -58,11 +57,15 @@ export function DesignHowLibrary({
   lang,
   description,
   useCase,
+  standalone = false,
+  setupSection,
 }: {
   system: string;
   lang: string;
   description?: string;
   useCase?: string;
+  standalone?: boolean;
+  setupSection?: React.ReactNode;
 }) {
   const data = catalog.systems.find((s) => s.id === system)!;
   const zh = lang === "zh",
@@ -106,8 +109,8 @@ export function DesignHowLibrary({
   }, []);
 
   useEffect(() => {
-    applyResourceMetadata(systemSeo(data, activeDoc), lang);
-  }, [system, activeDoc, lang]);
+    if (!standalone) applyResourceMetadata(systemSeo(data, activeDoc), lang);
+  }, [system, activeDoc, lang, standalone]);
 
   useEffect(() => {
     if (!openPath) {
@@ -213,15 +216,6 @@ export function DesignHowLibrary({
   function renderDetail() {
     if (!activeDoc) return null;
     const slug = openPath.split("/").at(-1)!.replace(/\.md$/, "");
-    const kind = openPath.startsWith("components/")
-      ? t("组件", "Component")
-      : openPath.startsWith("foundations/")
-        ? t("基础规范", "Foundation")
-        : openPath.startsWith("articles/")
-          ? t("设计系统文章", "Article")
-          : openPath.startsWith("guides/")
-            ? t("使用指南", "Guide")
-            : t("系统总纲", "Overview");
     return (
       <article
         ref={detail}
@@ -230,21 +224,16 @@ export function DesignHowLibrary({
         aria-busy={loading}
       >
         <header className="system-book-detail-head">
-          <div>
-            <p className="design-how-kicker">
-              {data.name} / {kind}
-            </p>
-            <h3 ref={heading} tabIndex={-1}>
-              {openPath === "index.md" ? t("系统总纲", "System overview") : title}
-            </h3>
-          </div>
+          <h3 ref={heading} tabIndex={-1}>
+            {openPath === "index.md" ? t("系统总纲", "System overview") : title}
+          </h3>
           <ShadcnButton
             type="button"
             variant="ghost"
             className="system-book-close"
             onClick={closeDetail}
           >
-            {t("收起", "Collapse")} <span aria-hidden="true">×</span>
+            {t("收起", "Collapse")}
           </ShadcnButton>
         </header>
         {openPath.startsWith("foundations/") && slug !== "anti-slop" && (
@@ -368,7 +357,6 @@ export function DesignHowLibrary({
           {
             id: "system-preview",
             title: t("系统预览", "System preview"),
-            description: t("选择并试用系统中的完整页面示例。", "Choose and try the system’s page examples."),
             content: <>
               <SystemStylePreview system={system} lang={lang} gallery="examples" />
               <div className="system-book-preview-actions">
@@ -395,7 +383,6 @@ export function DesignHowLibrary({
           {
             id: "system-foundations",
             title: t("基础规范", "Foundations"),
-            description: t("颜色、排版、间距、圆角、层级、动效和图标。", "Color, typography, spacing, radius, elevation, motion and icons."),
             content: <>
               <SystemStylePreview
                 system={system}
@@ -422,7 +409,6 @@ export function DesignHowLibrary({
           {
             id: "system-components",
             title: t("组件", "Components"),
-            description: t("试用组件，展开各条目查看设计规范与安装方式。", "Try the components and open an entry for its design specification and installation instructions."),
             content: <>
               <SystemStylePreview
                 system={system}
@@ -441,7 +427,6 @@ export function DesignHowLibrary({
           {
             id: "system-guides",
             title: t("指南与文章", "Guides"),
-            description: t("系统选型、接入与 AI 协作的实践说明。", "Practical notes on choosing, adopting and working with the system."),
             content: <>
               <div className="system-book-list system-book-list--two">
                 {guides.map((doc) =>
@@ -462,7 +447,15 @@ export function DesignHowLibrary({
                 : null}
             </>,
           },
-
+          ...(setupSection
+            ? ([
+                {
+                  id: "system-setup",
+                  title: t("接入方式", "Setup"),
+                  content: setupSection,
+                },
+              ] satisfies SystemDocumentSection[])
+            : []),
         ]}
         footer={<footer className="design-how-source">
             {t("原始文档与组件来源：", "Original documents and components: ")}

@@ -1,0 +1,16 @@
+[Unit]
+Description=Refresh the public HappyHands GitHub star count
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=nobody
+StateDirectory=happyhands-github-stars
+StateDirectoryMode=0755
+ExecStart=/usr/bin/python3 /usr/local/lib/happyhands/refresh-github-stars.py /var/lib/happyhands-github-stars/stars.json
+TimeoutStartSec=20
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

@@ -1,20 +1,18 @@
+import { ResourceLoadBoundary } from "./ResourceLoadBoundary";
 import {portalFooter} from "../apps/portal/render-footer.js";
 import "../packages/ui/pinui/site-footer.css";
 import {ResourceDirectory} from './ResourceDirectory';
-import { CatalogComponentDetail } from "./CatalogComponentDetail";
-import {ResourceToolPanels} from "../packages/ui/ResourceToolPanels";
-import { designMdCatalogEnabled, isDesignMdCollection, isDesignMdProvider } from "../packages/ui/resource-navigation";
+import { designMdCatalogEnabled, isDesignMdCollection, isDesignMdProvider, resourceTools } from "../packages/ui/resource-navigation";
 import {ResourceNavigation} from "../packages/ui/ResourceNavigation";
 import "../packages/ui/resource-navigation.css";
 import { Button } from "../packages/ui";
+import { Button as ShadcnButton } from "../packages/ui/shadcn/button";
 import { ResourceDetailHeader } from "./ResourcePresentation";
 import { resolveCatalogItem, searchCatalog } from "./catalog-search";
 import { applyResourceMetadata, componentSeo } from "../packages/ui/resource-seo";
 import { ComponentTile } from "./ComponentTile";
 import { ArchiveFilter } from "./ArchiveFilter";
 import { ResourceToolbar } from "./ResourceToolbar";
-import { DesignMdLibrary } from "./DesignMdLibrary";
-import { SystemLibrary } from "./SystemLibrary";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Icon } from "../packages/ui/Icon";
@@ -27,6 +25,44 @@ import "../packages/ui/site-layout.css";
 import "./style.css";
 import "../packages/ui/owned-ui.css";
 import "./resource-presentation.css";
+const DesignMdLibrary = React.lazy(() => import("./DesignMdLibrary").then(module => ({ default: module.DesignMdLibrary })));
+const SystemLibrary = React.lazy(() => import("./SystemLibrary").then(module => ({ default: module.SystemLibrary })));
+const CatalogComponentDetail = React.lazy(() => import("./CatalogComponentDetail").then(module => ({ default: module.CatalogComponentDetail })));
+
+type ToolPanels = typeof import("../packages/ui/ResourceToolPanels").ResourceToolPanels;
+
+function DeferredResourceTools({ active, lang }: { active: string; lang: string }) {
+  const tool = resourceTools.find(item => item.id === active);
+  const [Panels, setPanels] = useState<ToolPanels | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!tool || Panels) return;
+    let cancelled = false;
+    setFailed(false);
+    import("../packages/ui/ResourceToolPanels").then(
+      module => { if (!cancelled) setPanels(() => module.ResourceToolPanels); },
+      () => { if (!cancelled) setFailed(true); },
+    );
+    return () => { cancelled = true; };
+  }, [tool, Panels]);
+
+  // Keep the same mounted host after the first visit; hidden tools retain drafts.
+  if (Panels) return <Panels active={active} lang={lang} />;
+  if (!tool) return null;
+  const query = new URLSearchParams({ lang });
+  if (tool.id === "review") query.set("mode", "review");
+  const agent = new URLSearchParams(location.search).get("agent");
+  if (tool.id === "setup" && agent) query.set("agent", agent);
+  return <section id="catalog-main" tabIndex={-1} className="resource-tool-panel">
+    <p role="status">{failed
+      ? (lang === "zh" ? "嵌入工具未能加载。" : "The embedded tool could not load.")
+      : (lang === "zh" ? "正在加载工具…" : "Loading the tool…")}</p>
+    <ShadcnButton asChild variant="outline"><a href={tool.href + "?" + query}>
+      {lang === "zh" ? "直接打开工具" : "Open the tool directly"}
+    </a></ShadcnButton>
+  </section>;
+}
+
 const groups: Record<string, [string, string]> = {
   all: ["全部组件", "All components"],
   buttons: ["按钮", "Buttons"],
@@ -137,11 +173,19 @@ function App() {
       <ResourceNavigation active={provider} lang={lang} onSelect={id=>{
         setProvider(id);setSelected("");setRouteVersion(v=>v+1);history.pushState(null,"",`?provider=${id}`);
       }}/>
-      <ResourceToolPanels active={provider} lang={lang}/>
+      <DeferredResourceTools active={provider} lang={lang}/>
       {provider === "studio" || provider === "setup" || provider === "review" ? null : archiveRouteDisabled || (!new URLSearchParams(location.search).has("design")&&!new URLSearchParams(location.search).has("system")&&!selected)||new URLSearchParams(location.search).has("resource") ? <ResourceDirectory key={`${provider}-${routeVersion}`} section={provider} lang={lang}/> : provider === "systems" ? (
-        <SystemLibrary lang={lang} />
+        <ResourceLoadBoundary key="systems" zh={lang === "zh"} main>
+          <React.Suspense fallback={<main id="catalog-main"><p role="status">{t("正在加载资源…", "Loading resource…")}</p></main>}>
+            <SystemLibrary lang={lang} />
+          </React.Suspense>
+        </ResourceLoadBoundary>
       ) : provider === "design-md" ? (
-        <DesignMdLibrary lang={lang} />
+        <ResourceLoadBoundary key="design-md" zh={lang === "zh"} main>
+          <React.Suspense fallback={<main id="catalog-main"><p role="status">{t("正在加载资源…", "Loading resource…")}</p></main>}>
+            <DesignMdLibrary lang={lang} />
+          </React.Suspense>
+        </ResourceLoadBoundary>
       ) : (
         <div
           className={`library-layout ${selected ? "library-detail" : "library-browse"}`}
@@ -260,14 +304,11 @@ function App() {
                   history.pushState(null, "", "?" + query);
                 }}
               />
-              <CatalogComponentDetail
-                key={item.id}
-                item={item}
-                title={title(item)}
-                lang={lang}
-                dark={dark}
-                onSelect={select}
-              />
+              <ResourceLoadBoundary key={item.id} zh={lang === "zh"}>
+                <React.Suspense fallback={<p role="status">{t("正在加载组件…", "Loading component…")}</p>}>
+                  <CatalogComponentDetail item={item} title={title(item)} lang={lang} dark={dark} onSelect={select} />
+                </React.Suspense>
+              </ResourceLoadBoundary>
             </main>
           )}
         </div>

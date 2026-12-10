@@ -1,3 +1,4 @@
+import { ResourceLoadBoundary } from "./ResourceLoadBoundary";
 import { systemDocumentCover, systemOfficialCover } from '../packages/ui/resource-editorial-covers';
 import { designMdCatalogEnabled, isDesignMdCollection } from "../packages/ui/resource-navigation";
 import { loadDirectoryData, loadPublicDirectoryData } from "./resource-directory-data";
@@ -17,7 +18,6 @@ import {
   type ArchiveEntry,
 } from "./archive-catalog";
 import { randomizeArchive } from "./archive-order";
-import { CollectionsLibrary } from "./CollectionsLibrary";
 import {
   sectionFor,
   resourceHref,
@@ -31,6 +31,10 @@ type Row = ResourceEntry & {
   previewVideo?: string;
   tags?: string[];
 };
+const CollectionsLibrary = React.lazy(() => import("./CollectionsLibrary").then(
+  module => ({ default: module.CollectionsLibrary }),
+));
+
 type DirectoryState = {
   query?: string;
   filter?: string;
@@ -186,11 +190,13 @@ export function ResourceDirectory({
   };
   if (selected)
     return (
-      <CollectionsLibrary
-        lang={lang}
-        embedded={embedded}
-        initialResource={selected}
-      />
+      <ResourceLoadBoundary key={selected} zh={zh} main={!embedded}>
+        <React.Suspense fallback={<Root id={embedded ? undefined : "catalog-main"} className="collections-library resource-directory">
+          <p role="status">{zh ? "正在加载资源…" : "Loading resource…"}</p>
+        </Root>}>
+          <CollectionsLibrary lang={lang} embedded={embedded} initialResource={selected} />
+        </React.Suspense>
+      </ResourceLoadBoundary>
     );
   return (
     <Root

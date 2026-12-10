@@ -48,6 +48,7 @@ jobs:
           done
           export BROWSER_PATH="$(node -p "require('playwright-core').chromium.executablePath()")"
           npm run test:design-md:publish:browser
+          node tests/portal-onboarding-browser.mjs
           node tests/directory-layout-browser.mjs
           SITE_URL=http://127.0.0.1:4173 npm run test:systems:documentation
           node --import tsx tests/component-collections-browser.mjs
@@ -55,7 +56,6 @@ jobs:
           node tests/portal-lazy-feed-browser.mjs
           node tests/portal-resource-handoff-browser.mjs
           node tests/resource-entry-lazy-browser.mjs
-
       - name: Verify and package Johor preview
         if: github.event_name == 'push' && github.ref == 'refs/heads/deploy/johor-preview' && github.repository == 'ShuaiMXu/happyhands-site'
         run: |

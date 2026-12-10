@@ -5,10 +5,12 @@ import { githubStarsSnapshot } from '../packages/ui/github-stars-snapshot.js';
 import {readFile} from 'node:fs/promises';
 
 test('initial HTML exposes the verified count before JavaScript or network refresh', async () => {
-  const html=await readFile(new URL('../apps/portal/index.html',import.meta.url),'utf8');
-  assert.ok(html.includes(`<span data-github-stars>${githubStarsSnapshot.count}</span>`));
-  assert.ok(html.includes(`HappyHands GitHub / ${githubStarsSnapshot.count} stars`));
-  assert.ok(!html.includes('data-github-stars hidden'));
+  for (const locale of ['', 'en/']) {
+    const html = await readFile(new URL(`../${locale}apps/portal/index.html`, import.meta.url), 'utf8');
+    assert.ok(html.includes(`<span data-github-stars>${githubStarsSnapshot.count}</span>`));
+    assert.ok(html.includes(`HappyHands GitHub / ${githubStarsSnapshot.count} stars`));
+    assert.ok(!html.includes('data-github-stars hidden'));
+  }
 });
 
 test('GitHub count accepts zero and real counts', async () => {
@@ -135,5 +137,38 @@ test('preview retries GitHub when the production cache is stale and retains a sn
     ]);
     assert.equal(result.count, gitHubAvailable ? 401 : githubStarsSnapshot.count);
     assert.equal(result.stale, !gitHubAvailable);
+  }
+});
+
+test('portal renders the two-field JSON served by the Johor cache', async () => {
+  const previous = globalThis.fetch;
+  globalThis.fetch = async url => {
+    assert.equal(url, '/api/github-stars');
+    return new Response(JSON.stringify({ count: 552, checkedAt: '2026-12-10T04:00:42Z' }));
+  };
+  try {
+    const { populateGitHubStars } = await import('../apps/portal/github-stars.js?johor');
+    const badge = { hidden: true, textContent: '' };
+    const labels = {};
+    const link = { isConnected: true, querySelector: () => badge, setAttribute: (key, value) => { labels[key] = value; } };
+    await populateGitHubStars(link, githubStarsSnapshot.repository, 'zh');
+    assert.equal(badge.textContent, '552');
+    assert.equal(labels['aria-label'], 'HappyHands GitHub / 552 stars');
+  } finally { globalThis.fetch = previous; }
+});
+
+test('preview uses a fresh Johor cache and retries GitHub for an aged cache', async () => {
+  for (const old of [false, true]) {
+    const checkedAt = new Date(Date.now() - (old ? 2 * 3600000 : 0)).toISOString();
+    const requests = [];
+    const result = await readPreviewGitHubStars(async url => {
+      requests.push(url);
+      return new Response(JSON.stringify(requests.length === 1
+        ? { count: 548, checkedAt }
+        : { stargazers_count: 549 }));
+    });
+    assert.equal(result.count, old ? 549 : 548);
+    assert.equal(result.stale, false);
+    assert.equal(requests.length, old ? 2 : 1);
   }
 });

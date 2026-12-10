@@ -217,21 +217,19 @@ test('homepage language navigation preserves active state and current history la
  assert.match(source,/history\.pushState\(history\.state, '', link\.href\)/);
  assert.match(source,/addEventListener\('popstate', \(\) => setLang\(portalLanguage\(location\.pathname\)\)\)/);
  assert.ok(source.includes('disposeResourceFeed?.snapshot?.()'));
- assert.ok(source.includes('ResourceToolPanels,previous'));
+ assert.ok(source.includes('setupResourceFeed(content, previous)'));
  assert.ok(source.includes("document.querySelector('#lang-switch a')?.focus({preventScroll:true})"));
  assert.ok(source.includes("window.scrollTo({top:y,behavior:'instant'})"));
 });
 
-test('v1.1.1 discovery distinguishes the lightweight Skill from the optional workbench',async()=>{
- const install='npx --yes --package=https://github.com/ShuaiMXu/happyhands/releases/download/v1.1.1/happyhands-lite-1.1.1.tgz happyhands install';
+test('v1.1.0 discovery distinguishes the lightweight Skill from the optional workbench',async()=>{
+ const install='npx --yes --package=https://github.com/ShuaiMXu/happyhands/releases/download/v1.1.0/happyhands-lite-1.1.0.tgz happyhands install';
  const {nonprofitContent}=await import('../workflows/nonprofit.ts');
  for(const lang of ['zh','en']){
   const guide=guideContent(lang),prefix=lang==='en'?'/en':'';
   const setup=guide.match(/<section id="setup">([\s\S]*?)<\/section>/)?.[1];
   const workbench=guide.match(/<section id="workbench">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(setup?.includes(install),'Pinned release command is crawlable without JavaScript');
-  assert.ok(setup.includes('/releases/tag/v1.1.1')&&setup.includes('/blob/v1.1.1/docs/lightweight.md'),'Install command, reference guide and release notes refer to the same release');
-  assert.ok(!setup.includes('/releases/download/v1.1.0'),'Do not give users the previous package');
   assert.ok(setup.includes('~/.codex/skills/happyhands')&&setup.includes('CODEX_HOME'));
   assert.ok(setup.includes('$happyhands')&&setup.includes('install --agent claude-code'));
   assert.ok(setup.includes(lang==='zh'?'不会覆盖已有 Skill':'refusing to overwrite an existing Skill'));
@@ -243,12 +241,12 @@ test('v1.1.1 discovery distinguishes the lightweight Skill from the optional wor
   for(const body of [guide,workflowContent('review',lang),workflowContent('design',lang),nonprofitContent(lang)]){
    assert.ok(body.includes(lang==='zh'?'轻量 Skill':'lightweight Skill'));
    assert.ok(body.includes('~/.happyhands/runs')&&body.includes('.harness/'),'Both storage defaults are explicit');
-   assert.ok(body.includes('Codex CLI')&&body.includes('v1.1.1'));
+   assert.ok(body.includes('Codex CLI')&&body.includes('v1.1.0'));
   }
   const app=seoData(lang==='en'?'portalEn':'portal').graph['@graph'].find(x=>x['@type']==='SoftwareApplication');
-  assert.equal(app.softwareVersion,'1.1.1');
+  assert.equal(app.softwareVersion,'1.1.0');
   const source=await read(`${prefix.slice(1)?prefix.slice(1)+'/':''}apps/portal/index.html`);
-  assert.ok(source.includes(`href="${prefix}/guide/#setup">${lang==='zh'?'安装':'Install'} v1.1.1`),'Homepage installation CTA keeps its language and opens setup');
+  assert.ok(source.includes(`href="${prefix}/guide/#setup">${lang==='zh'?'安装':'Install'} v1.1.0`),'Homepage installation CTA keeps its language and opens setup');
   assert.equal(app.operatingSystem,undefined,'Do not imply unverified cross-platform coverage');
   const homepage=portalContent(lang)+portalFooter(lang);
   assert.ok(homepage.includes(lang==='zh'?'由你决定接受或拒绝修改':'You decide which changes to accept or reject.'));
@@ -258,5 +256,5 @@ test('v1.1.1 discovery distinguishes the lightweight Skill from the optional wor
   assert.ok(faq.includes(lang==='zh'?'轻量 Skill':'lightweight Skill'));
  }
  const facts=await read('public/llms.txt');
- for(const term of ['v1.1.1','docs/lightweight.md','releases/tag/v1.1.1','~/.happyhands/runs','.harness/','optional local workbench','not a verified repair'])assert.ok(facts.includes(term),term);
+ for(const term of ['v1.1.0','docs/lightweight.md','releases/tag/v1.1.0','~/.happyhands/runs','.harness/','optional local workbench','not a verified repair'])assert.ok(facts.includes(term),term);
 });

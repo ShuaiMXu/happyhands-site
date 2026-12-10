@@ -34,23 +34,27 @@ jobs:
       - run: npm run test:wiki
       - run: npm run build
       - run: npm run verify:alpha
+      - run: node --test tests/portal-initial-payload.test.mjs tests/resource-entry-payload.test.mjs
+      - run: python3 -B -m unittest discover -s ops/johor
       - run: npx playwright-core install --with-deps chromium
       - name: Replay Design.md component states
         run: |
           npm run preview -- --port 4173 --strictPort &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for _ in {1..30}; do
+          for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:4173/apps/portal/ > /dev/null; then break; fi
             sleep 1
           done
-          BROWSER_PATH="$(node -p "require('playwright-core').chromium.executablePath()")"
-          export BROWSER_PATH
+          export BROWSER_PATH="$(node -p "require('playwright-core').chromium.executablePath()")"
           npm run test:design-md:publish:browser
           node tests/directory-layout-browser.mjs
           SITE_URL=http://127.0.0.1:4173 npm run test:systems:documentation
           node --import tsx tests/component-collections-browser.mjs
           SITE_URL=http://127.0.0.1:4173 node tests/online-review-browser.mjs
+          node tests/portal-lazy-feed-browser.mjs
+          node tests/portal-resource-handoff-browser.mjs
+          node tests/resource-entry-lazy-browser.mjs
 
       - name: Verify and package Johor preview
         if: github.event_name == 'push' && github.ref == 'refs/heads/deploy/johor-preview' && github.repository == 'ShuaiMXu/happyhands-site'

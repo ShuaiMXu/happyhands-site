@@ -217,7 +217,7 @@ test('homepage language navigation preserves active state and current history la
  assert.match(source,/history\.pushState\(history\.state, '', link\.href\)/);
  assert.match(source,/addEventListener\('popstate', \(\) => setLang\(portalLanguage\(location\.pathname\)\)\)/);
  assert.ok(source.includes('disposeResourceFeed?.snapshot?.()'));
- assert.ok(source.includes('ResourceToolPanels,previous'));
+ assert.ok(source.includes('setupResourceFeed(content, previous)'));
  assert.ok(source.includes("document.querySelector('#lang-switch a')?.focus({preventScroll:true})"));
  assert.ok(source.includes("window.scrollTo({top:y,behavior:'instant'})"));
 });

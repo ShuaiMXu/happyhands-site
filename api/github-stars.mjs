@@ -1,4 +1,4 @@
-import { githubStarsSnapshot } from '../packages/ui/github-stars-snapshot.js';
+import { githubStarsSnapshot, parseGitHubStarsPayload } from '../packages/ui/github-stars-snapshot.js';
 
 export async function readGitHubStars(fetcher = fetch, timeoutMs = 5000) {
   try {
@@ -22,11 +22,8 @@ export async function readPreviewGitHubStars(fetcher = fetch) {
       signal: AbortSignal.timeout(2500),
     });
     if (response.ok) {
-      const data = await response.json();
-      if (data.repository === githubStarsSnapshot.repository && data.stale === false &&
-          Number.isSafeInteger(data.count) && data.count >= 0 && Number.isFinite(Date.parse(data.checkedAt))) {
-        return { ...githubStarsSnapshot, count: data.count, checkedAt: data.checkedAt, stale: false };
-      }
+      const data = parseGitHubStarsPayload(await response.json());
+      if (data?.stale === false) return data;
     }
   } catch {
     // The direct GitHub request still has a bounded chance to refresh the preview.

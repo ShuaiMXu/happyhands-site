@@ -52,12 +52,37 @@ try {
     await type.press('Enter');
     const selected = menu.getByRole('option', { selected: true });
     await selected.getByText(pickedText, { exact: true }).waitFor();
-    const list = await measure(menu.getByRole('listbox'));
-    const selectedBox = await measure(selected);
-    const tick = await measure(selected.locator('.archive-filter-check'));
-    assert(selectedBox.y >= list.y && selectedBox.y + selectedBox.height <= list.y + list.height + 1);
-    assert(tick.x >= list.x && tick.x + tick.width <= list.x + list.width);
-    assert(tick.y >= selectedBox.y && tick.y + tick.height <= selectedBox.y + selectedBox.height);
+    // The filter restores the selected option's scroll position after mounting.
+    // Read all three rectangles in one frame; each remote boundingBox call can see
+    // a different popup position. Do not scroll the menu from the test.
+    const geometry = async () => menu.getByRole('listbox').evaluate(list => {
+      const item = list.querySelector('[role="option"][aria-selected="true"]');
+      const tick = item?.querySelector('.archive-filter-check');
+      if (!item || !tick) return null;
+      const rect = el => {
+        const {x, y, width, height} = el.getBoundingClientRect();
+        return {x, y, width, height};
+      };
+      return {list: rect(list), item: rect(item), tick: rect(tick)};
+    });
+    const fits = bounds => {
+      if (!bounds) return false;
+      const {list, item, tick} = bounds;
+      return item.y >= list.y && item.y + item.height <= list.y + list.height + 1 &&
+        tick.x >= list.x && tick.x + tick.width <= list.x + list.width &&
+        tick.y >= item.y && tick.y + tick.height <= item.y + item.height;
+    };
+    let bounds;
+    let previous = '';
+    const settleBy = Date.now() + 2000;
+    do {
+      bounds = await geometry();
+      const current = JSON.stringify(bounds);
+      if (fits(bounds) && current === previous) break;
+      previous = current;
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+    } while (Date.now() < settleBy);
+    assert.ok(fits(bounds), `${width}px selected option or indicator clipped: ${JSON.stringify(bounds)}`);
     await page.screenshot({ path: `${out}/selected-${width}.png` });
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.activeElement?.matches('.archive-filter-trigger'));

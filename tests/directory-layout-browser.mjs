@@ -74,15 +74,16 @@ try {
     };
     let bounds;
     let previous = '';
+    let stable = false;
     const settleBy = Date.now() + 2000;
     do {
       bounds = await geometry();
       const current = JSON.stringify(bounds);
-      if (fits(bounds) && current === previous) break;
+      if (fits(bounds) && current === previous) { stable = true; break; }
       previous = current;
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
     } while (Date.now() < settleBy);
-    assert.ok(fits(bounds), `${width}px selected option or indicator clipped: ${JSON.stringify(bounds)}`);
+    assert.ok(stable, `${width}px selected option or indicator clipped: ${JSON.stringify(bounds)}`);
     await page.screenshot({ path: `${out}/selected-${width}.png` });
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.activeElement?.matches('.archive-filter-trigger'));

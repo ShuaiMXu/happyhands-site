@@ -3,7 +3,7 @@ import { systemDocumentCover, systemOfficialCover } from '../packages/ui/resourc
 import { designMdCatalogEnabled, isDesignMdCollection } from "../packages/ui/resource-navigation";
 import { loadDirectoryData, loadPublicDirectoryData } from "./resource-directory-data";
 import {isSystemEntry,systemEntryName} from "./platform-directory";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../packages/ui";
 import { ResourceLoadMore } from "./ResourceLoadMore";
 import { ResourceToolbar } from "./ResourceToolbar";
@@ -48,16 +48,19 @@ export function ResourceDirectory({
   embedded = false,
   initialState = {},
   onStateChange,
+  onCatalogReady,
 }: {
   section: string;
   lang: string;
   embedded?: boolean;
   initialState?: DirectoryState;
   onStateChange?: (state: DirectoryState) => void;
+  onCatalogReady?: () => void;
 }) {
   const zh = lang === "zh",
     Root = embedded ? "section" : "main";
   const [sourcePage, setSourcePage] = useState(1);
+  const [catalogReady, setCatalogReady] = useState(false);
   const [rows, setRows] = useState<Row[]>([]),
     [archives, setArchives] = useState<ArchiveEntry[]>([]),
     [covers, setCovers] = useState<Record<string, string>>({}),
@@ -88,6 +91,8 @@ export function ResourceDirectory({
         // Detail routes are owned by CollectionsLibrary, not the hidden list.
         if (!data || c.signal.aborted) return;
         const [catalog, images, archive] = data;
+        if (!Array.isArray(catalog?.resources) || !Array.isArray(catalog?.collections) ||
+          !images || typeof images !== "object" || Array.isArray(images)) throw Error("Invalid resource catalog");
         setRows(
           randomizeArchive<Row & { slug: string }>(
             catalog.resources.map((r: Row) => ({ ...r, slug: r.id })),
@@ -100,12 +105,16 @@ export function ResourceDirectory({
             catalog.collections.map((r: any) => [r.id, zh ? r.name : r.nameEn]),
           ),
         );
+        setCatalogReady(true);
       })
       .catch((e) => {
         if (e.name !== "AbortError") setError(true);
       });
     return () => c.abort();
   }, [retry, zh, selected, section]);
+  useLayoutEffect(() => {
+    if (catalogReady && !error && !selected) onCatalogReady?.();
+  }, [catalogReady, error, selected, onCatalogReady]);
   useEffect(
     () => onStateChange?.({ query, filter, style, type, page }),
     [query, filter, style, type, page, onStateChange],
@@ -300,7 +309,7 @@ export function ResourceDirectory({
             {zh ? "重试" : "Retry"}
           </Button>
         </div>
-      ) : !rows.length ? (
+      ) : !catalogReady ? (
         <p role="status">{zh ? "加载中…" : "Loading…"}</p>
       ) : collections ? (
         <ComponentCollectionCards groups={collections} labels={labels} covers={covers} lang={lang} />

@@ -31,10 +31,33 @@ export function setupResourceFeed(root, previous = {}) {
         toolRender ??= active => tools.render(React.createElement(module.ResourceToolPanels, { active, lang, tabPrefix: "feed" }));
         toolRender(active);
       } else if (!mounts.has(id)) {
-        const mount = createRoot(root.querySelector("#feed-panel-" + id));
+        const panel = root.querySelector("#feed-panel-" + id);
+        const fallback = [...panel.childNodes];
+        const containsFallback = node => node instanceof Node && fallback.some(child => child.contains(node));
+        const enhanced = document.createElement("div");
+        enhanced.hidden = true;
+        enhanced.dataset.feedEnhanced = "";
+        panel.append(enhanced);
+        const mount = createRoot(enhanced);
+        const reveal = () => {
+          if (controller.signal.aborted || !enhanced.hidden || containsFallback(document.activeElement)) return;
+          for (const node of fallback) node.remove();
+          enhanced.hidden = false;
+          panel.removeEventListener("focusout", onFocusOut);
+        };
+        const onFocusOut = event => {
+          if (!containsFallback(event.relatedTarget)) queueMicrotask(reveal);
+        };
         mount.render(React.createElement(module.ResourceDirectory, {
           section: id, lang, embedded: true, initialState: states[id],
           onStateChange: state => { states[id] = state; },
+          onCatalogReady: () => {
+            if (controller.signal.aborted) return;
+            // Never replace a live fallback link mid-interaction. In particular,
+            // the expanded catalog may not include the same card on page one.
+            panel.addEventListener("focusout", onFocusOut, { signal: controller.signal });
+            reveal();
+          },
         }));
         mounts.set(id, mount);
       }

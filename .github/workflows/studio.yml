@@ -53,4 +53,5 @@ jobs:
           node --import tsx tests/component-collections-browser.mjs
           SITE_URL=http://127.0.0.1:4173 node tests/online-review-browser.mjs
           node tests/portal-lazy-feed-browser.mjs
+          node tests/portal-resource-handoff-browser.mjs
           node tests/resource-entry-lazy-browser.mjs

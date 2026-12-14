@@ -68,8 +68,8 @@ function App() {
               </summary>
               <p>
                 {t(
-                  "官网使用这套设计变量。审阅工作台属于独立工程，组件统一仍在进行。",
-                  "The portal uses these design tokens. The review workbench is a separate project; component alignment is still in progress.",
+                  "官网使用这套设计变量。CLI 与轻量 Skill 由核心仓库独立维护。",
+                  "The portal uses these design tokens. The core repository maintains the CLI and lightweight Skill.",
                 )}
               </p>
               {t(

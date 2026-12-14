@@ -96,14 +96,14 @@ export const elements = [
 export const hero = {
   "eyebrow": [
     "FOR INDEPENDENT BUILDERS",
-    "v1.1.1 / OPEN SOURCE / LOCAL"
+    "v1.1.2 / OPEN SOURCE / LOCAL"
   ],
   "h1": "Make your product ",
   "h1Accent": "more professional",
   "h1Suffix": ".",
   "copy": "Improve page layouts, interaction flows and component consistency through AI-assisted changes and review.",
   "cta": "Copy setup prompt",
-  "ctaSecondary": "Install v1.1.1"
+  "ctaSecondary": "Install v1.1.2"
 };
 
 export const screenPairs = [
@@ -166,9 +166,9 @@ export const sections = {
     "kicker": "05 / GET STARTED",
     "title": "Start a product experience review",
     "titleLine2": "Select the first page to review",
-    "copy": "The workbench runs locally. You approve code changes. Install and launch it, connect your project, choose pages to review, then inspect recommendations and results.",
+    "copy": "Ask your coding agent to run HappyHands locally and capture the task. Approve the scope of edits and compare the results in the report.",
     "quickstartLabel": "QUICKSTART",
-    "quickstartTitle": "Install and launch the workbench",
+    "quickstartTitle": "Install the lightweight Skill",
     "copyBtn": "Copy command"
   }
 };
@@ -177,7 +177,7 @@ export const steps = [
   [
     "01",
     "Prepare",
-    "Run pnpm workbench, enter your repository directory and key task, then confirm the suggested capture scope."
+    "Provide your project directory, preview URL and one user task. Confirm the capture scope."
   ],
   [
     "02",

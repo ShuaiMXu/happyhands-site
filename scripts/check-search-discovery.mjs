@@ -22,11 +22,14 @@ export function assertSearchContent(url,html){
   assert.ok(guides.includes('href="/apps/setup/"'),'Missing crawlable setup link');
  }
  if(['/guide/','/en/guide/'].includes(path)){
-  assert.ok(body.includes('pnpm workbench')&&body.includes('.harness/'),'Missing prerendered setup guide');
+  for (const term of ['v1.1.2/happyhands-lite-1.1.2.tgz happyhands install','pnpm harness quickstart','pnpm harness next --run RUN','pnpm harness report --run RUN','report.html','~/.happyhands/runs','.harness/runs']) {
+   assert.ok(body.includes(term),'Missing prerendered setup guide content: '+term);
+  }
+  assert.doesNotMatch(body,/pnpm workbench|#workbench|:4190|工作台|local workbench/i,'Retired workbench setup');
  }
  if(['/nonprofit-website-design/','/en/nonprofit-website-design/','/ai-ui-review/','/en/ai-ui-review/','/ai-website-design/','/en/ai-website-design/'].includes(path)){
   assert.match(body,/<h1\b[^>]*>[^<]+<\/h1>/,'Missing prerendered workflow heading');
-  assert.ok(body.includes('Codex CLI')&&body.includes('v1.1.1')&&body.includes('.harness/'),'Missing prerendered workflow content');
+  assert.ok(body.includes('Codex CLI')&&body.includes('v1.1.2')&&body.includes('.harness/runs'),'Missing prerendered workflow content');
  }
 }
 

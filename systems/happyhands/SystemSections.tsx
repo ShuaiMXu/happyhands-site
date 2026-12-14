@@ -34,7 +34,7 @@ export function HappyHandsSystemSections({ lang, dark, section }: {
         <div className="system-specimen-actions">
           <SystemDocumentLink href={localized('/apps/portal/')}>{t('打开官网', 'Open portal')}</SystemDocumentLink>
           <SystemDocumentLink href={localized('/components/')}>{t('浏览设计资源', 'Browse design resources')}</SystemDocumentLink>
-          <SystemDocumentLink href={localized('/guide/') + '#setup'}>{t('本地工作台启动说明', 'Local workbench setup')}</SystemDocumentLink>
+          <SystemDocumentLink href={localized('/guide/') + '#setup'}>{t('轻量 Skill 安装说明', 'Install the lightweight Skill')}</SystemDocumentLink>
         </div>
       </>;
     case 'foundations':

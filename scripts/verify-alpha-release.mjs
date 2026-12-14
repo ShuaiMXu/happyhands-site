@@ -13,7 +13,7 @@ const expected=process.env.VERCEL_GIT_COMMIT_SHA||execFileSync('git',['rev-parse
 assert.equal(release.revision,expected,'Built revision does not match the expected source');
 assert.ok(release.dirty===null||typeof release.dirty==='boolean','Invalid source dirty state');
 if(process.argv.includes('--require-clean'))assert.equal(release.dirty,false,'Clean local source required');
-assert.match(release.revision,/^[a-f0-9]{40}$/);assert.equal(release.channel,'stable');assert.equal(release.productVersion,'1.1.1');
+assert.match(release.revision,/^[a-f0-9]{40}$/);assert.equal(release.channel,'stable');assert.equal(release.productVersion,'1.1.2');
 const sitemap=await readFile('dist/sitemap.xml','utf8');
 for(const path of pages){const html=(await readFile(builtPage(path),'utf8')).replace(/\s+/g,' ');assert.match(html,/<title>[^<]+<\/title>/);assert.match(html,/<meta name="description" content="[^"]+"/);assert.ok(html.includes(`rel="canonical" href="${origin}/${path}/"`),path+' canonical');for(const key of ['og:title','og:description','og:url','og:image'])assert.ok(html.includes(`property="${key}"`),path+' '+key);assert.ok(sitemap.includes(`<loc>${origin}/${path}/</loc>`));}
 const robots=await readFile('dist/robots.txt','utf8');assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));assert.ok(!sitemap.includes('/apps/designer/'));
@@ -47,13 +47,14 @@ for(const path of pages){
 for(const [path,lang]of [['guide','zh'],['en/guide','en']]){
   const html=await readFile(builtPage(path),'utf8');
   const body=html.slice(html.indexOf('<body'));
+  assertSearchContent(`${origin}/${path}/`,html);
   for(const [q,a]of guideFaq[lang]){assert.ok(body.includes(q),path+' FAQ question');assert.ok(body.includes(a),path+' FAQ answer');}
   for(const value of ['zh-CN','en','x-default'])assert.ok(html.includes(`hreflang="${value}"`),path+' hreflang');
 }
 const social=await readFile('dist/brand/happyhands-social.png');assert.equal(social.readUInt32BE(16),1200);assert.equal(social.readUInt32BE(20),630);
 assert.ok((await readFile('dist/llms.txt','utf8')).includes(`${origin}/en/guide/`));
 const productData=JSON.parse(portal.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)?.[1]||'null');
-assert.ok(productData?.['@graph']?.some(node=>node['@type']==='SoftwareApplication'&&node.name==='HappyHands'),'Missing built product identity');
+assert.ok(productData?.['@graph']?.some(node=>node['@type']==='SoftwareApplication'&&node.name==='HappyHands'&&node.softwareVersion===release.productVersion),'Missing or mismatched built product identity');
 
 // Verify the query-routed resource output, not the removed generic shell path.
 const rewrites=JSON.parse(await readFile('vercel.json','utf8')).rewrites;

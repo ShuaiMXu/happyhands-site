@@ -82,7 +82,7 @@ test('translated guides are complete without JavaScript and match their FAQ sche
   const key=lang==='zh'?'guide':'guideEn',html=guideContent(lang),head=seoHead(key),data=seoData(key);
   for(const [q,a]of guideFaq[lang]){assert.ok(html.includes(q));assert.ok(html.includes(a));}
   assert.equal(data.graph['@graph'].find(x=>x['@type']==='FAQPage').mainEntity.length,guideFaq[lang].length);
-  assert.ok(html.includes('pnpm install --frozen-lockfile'));assert.ok(html.includes('pnpm workbench'));
+  assert.ok(html.includes('pnpm install --frozen-lockfile'));assert.ok(html.includes('pnpm harness quickstart'));
   assert.ok(html.includes('THIRD_PARTY_NOTICES.md'));assert.ok(html.includes('.harness/'));
   for(const hreflang of ['zh-CN','en','x-default'])assert.ok(head.includes(`hreflang="${hreflang}"`));
   assert.ok(head.includes('https://happyhands.cc/guide/'));assert.ok(head.includes('https://happyhands.cc/en/guide/'));
@@ -145,6 +145,8 @@ test('production discovery requires real prerendered guide and workflow content 
   const prefix=lang==='en'?'/en':'';
   assert.doesNotThrow(()=>assertSearchContent(origin+prefix+'/guide/',`<body>${guideContent(lang)}</body>`));
   assert.throws(()=>assertSearchContent(origin+prefix+'/guide/','<body><h1>Guide</h1></body>'),/setup guide/);
+  assert.throws(()=>assertSearchContent(origin+prefix+'/guide/',`<body>${guideContent(lang)}<p>pnpm workbench</p></body>`),/Retired workbench/);
+  assert.throws(()=>assertSearchContent(origin+prefix+'/guide/',`<body>${guideContent(lang).replace('pnpm harness report --run RUN','')}</body>`),/setup guide/);
   for(const [kind,path] of [['review','ai-ui-review'],['design','ai-website-design']]){
    const url=origin+prefix+'/'+path+'/',body=workflowContent(kind,lang);
    assert.doesNotThrow(()=>assertSearchContent(url,`<body>${body}</body>`));
@@ -222,41 +224,43 @@ test('homepage language navigation preserves active state and current history la
  assert.ok(source.includes("window.scrollTo({top:y,behavior:'instant'})"));
 });
 
-test('v1.1.1 discovery distinguishes the lightweight Skill from the optional workbench',async()=>{
- const install='npx --yes --package=https://github.com/ShuaiMXu/happyhands/releases/download/v1.1.1/happyhands-lite-1.1.1.tgz happyhands install';
+test('v1.1.2 discovery distinguishes the lightweight Skill from the source CLI',async()=>{
+ const install='npx --yes --package=https://github.com/ShuaiMXu/happyhands/releases/download/v1.1.2/happyhands-lite-1.1.2.tgz happyhands install';
  const {nonprofitContent}=await import('../workflows/nonprofit.ts');
  for(const lang of ['zh','en']){
   const guide=guideContent(lang),prefix=lang==='en'?'/en':'';
   const setup=guide.match(/<section id="setup">([\s\S]*?)<\/section>/)?.[1];
-  const workbench=guide.match(/<section id="workbench">([\s\S]*?)<\/section>/)?.[1];
+  const cli=guide.match(/<section id="cli">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(setup?.includes(install),'Pinned release command is crawlable without JavaScript');
-  assert.ok(setup.includes('/releases/tag/v1.1.1')&&setup.includes('/blob/v1.1.1/docs/lightweight.md'),'Install command, reference guide and release notes refer to the same release');
-  assert.ok(!setup.includes('/releases/download/v1.1.0'),'Do not give users the previous package');
+  assert.ok(setup.includes('/releases/tag/v1.1.2')&&setup.includes('/blob/v1.1.2/docs/lightweight.md'),'Install command, reference guide and release notes refer to the same release');
+  assert.ok(!setup.includes('/releases/download/v1.1.1'),'Do not give users the previous package');
   assert.ok(setup.includes('~/.codex/skills/happyhands')&&setup.includes('CODEX_HOME'));
   assert.ok(setup.includes('$happyhands')&&setup.includes('install --agent claude-code'));
   assert.ok(setup.includes(lang==='zh'?'不会覆盖已有 Skill':'refusing to overwrite an existing Skill'));
   assert.ok(setup.includes(lang==='zh'?'完整执行闭环仍未验证':'full execution loop remains unverified'));
-  assert.ok(!setup.includes('pnpm workbench'),'Lightweight entry does not require the workbench');
-  assert.ok(workbench?.includes('pnpm workbench'));
-  assert.ok(workbench.includes(lang==='zh'?'可选':'Optional'));
-  assert.ok(guide.includes('href="#setup"')&&guide.includes('href="#workbench"'));
+  assert.doesNotMatch(setup,/pnpm|git clone/,'Lite installs without the source repository');
+  assert.ok(setup.includes('--agent dsh'));
+  for(const term of ['pnpm harness quickstart --repo','--url','--task','pnpm harness next --run RUN','pnpm harness report --run RUN','report.html']) assert.ok(cli?.includes(term),term);
+  assert.ok(guide.includes('href="#setup"')&&guide.includes('href="#cli"'));
   for(const body of [guide,workflowContent('review',lang),workflowContent('design',lang),nonprofitContent(lang)]){
    assert.ok(body.includes(lang==='zh'?'轻量 Skill':'lightweight Skill'));
-   assert.ok(body.includes('~/.happyhands/runs')&&body.includes('.harness/'),'Both storage defaults are explicit');
-   assert.ok(body.includes('Codex CLI')&&body.includes('v1.1.1'));
+   assert.doesNotMatch(body,/pnpm workbench|#workbench|:4190|工作台|local workbench/i);
+   assert.ok(body.includes('~/.happyhands/runs')&&body.includes('.harness/runs'),'Both storage defaults are explicit');
+   assert.ok(body.includes('Codex CLI')&&body.includes('v1.1.2'));
   }
   const app=seoData(lang==='en'?'portalEn':'portal').graph['@graph'].find(x=>x['@type']==='SoftwareApplication');
-  assert.equal(app.softwareVersion,'1.1.1');
+  assert.equal(app.softwareVersion,'1.1.2');
   const source=await read(`${prefix.slice(1)?prefix.slice(1)+'/':''}apps/portal/index.html`);
-  assert.ok(source.includes(`href="${prefix}/guide/#setup">${lang==='zh'?'安装':'Install'} v1.1.1`),'Homepage installation CTA keeps its language and opens setup');
+  assert.ok(source.includes(`href="${prefix}/guide/#setup">${lang==='zh'?'安装':'Install'} v1.1.2`),'Homepage installation CTA keeps its language and opens setup');
   assert.equal(app.operatingSystem,undefined,'Do not imply unverified cross-platform coverage');
   const homepage=portalContent(lang)+portalFooter(lang);
   assert.ok(homepage.includes(lang==='zh'?'由你决定接受或拒绝修改':'You decide which changes to accept or reject.'));
   assert.ok(homepage.includes(`href="${prefix}/guide/"`));
   const faq=guideFaq[lang].map(row=>row.join(' ')).join(' ');
-  assert.ok(faq.includes('~/.happyhands/runs')&&faq.includes('.harness/'));
+  assert.ok(faq.includes('~/.happyhands/runs')&&faq.includes('.harness/runs'));
   assert.ok(faq.includes(lang==='zh'?'轻量 Skill':'lightweight Skill'));
  }
  const facts=await read('public/llms.txt');
- for(const term of ['v1.1.1','docs/lightweight.md','releases/tag/v1.1.1','~/.happyhands/runs','.harness/','optional local workbench','not a verified repair'])assert.ok(facts.includes(term),term);
+ assert.doesNotMatch(facts,/workbench|:4190|v1\.1\.1/i);
+ for(const term of ['v1.1.2','docs/lightweight.md','releases/tag/v1.1.2','~/.happyhands/runs','.harness/runs','pnpm harness report --run RUN','report.html','not a verified repair'])assert.ok(facts.includes(term),term);
 });

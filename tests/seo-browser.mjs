@@ -15,7 +15,8 @@ try{
   const route=lang==='zh'?'/guide/':'/en/guide/';
   const plain=await browser.newContext({javaScriptEnabled:false});const p=await plain.newPage();
   await p.goto(base+route);assert.equal(await p.locator('h1').count(),1);assert.equal(await p.locator('#faq h3').count(),7);
-  assert.ok((await p.locator('main').innerText()).includes('pnpm workbench'));
+  assert.match(await p.locator('#cli').innerText(), /pnpm harness report --run RUN/);
+  assert.doesNotMatch(await p.locator('main').innerText(), /workbench|工作台|:4190/i);
   assert.equal(await p.locator('html').getAttribute('lang'),lang==='zh'?'zh-CN':'en');
   assert.equal(await p.locator('link[rel="canonical"]').getAttribute('href'),'https://happyhands.cc'+route);
   results.push({route,javaScript:false,content:true,faq:7});await plain.close();
@@ -54,9 +55,10 @@ try{
   await plain.close();
   for(const width of [1280,390]){
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
-   await context.addInitScript(code=>localStorage.setItem('pd-lang',code),lang==='en'?'zh':'en');
+   // Seed the page preference only. Sandboxed component previews have no storage access.
+   await context.addInitScript(code=>{if(window===window.top)localStorage.setItem('pd-lang',code)},lang==='en'?'zh':'en');
    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(base+route);await page.locator('#lang-switch .hh-tool-label').waitFor();
+   await page.goto(base+route);await page.locator('#lang-switch a:has(.hh-tool-label)').waitFor();
    assert.equal(await page.locator('html').getAttribute('lang'),lang==='en'?'en':'zh-CN');
    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://happyhands.cc'+route);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
@@ -64,7 +66,7 @@ try{
    await page.locator('.scroll-note').click();
    await page.waitForURL(base+route+'#design-resources');
    await page.locator('#lang-switch a').click();await page.waitForURL(base+other+'#design-resources');
-   await page.locator('#lang-switch .hh-tool-label').waitFor();
+   await page.locator('#lang-switch a:has(.hh-tool-label)').waitFor();
    assert.equal(await page.locator('html').getAttribute('lang'),lang==='en'?'zh-CN':'en');
    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://happyhands.cc'+other);
    await page.goBack();await page.waitForURL(base+route+'#design-resources');

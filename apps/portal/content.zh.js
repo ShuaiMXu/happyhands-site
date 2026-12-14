@@ -96,14 +96,14 @@ export const elements = [
 export const hero = {
   "eyebrow": [
     "面向独立开发者",
-    "v1.1.1 / 开源 / 本地运行"
+    "v1.1.2 / 开源 / 本地运行"
   ],
   "h1": "让你的产品，",
   "h1Accent": "更专业",
   "h1Suffix": "。",
   "copy": "系统优化页面布局、交互流程与组件一致性。结合 AI 辅助修改与效果复核，提升产品体验。",
   "cta": "复制接入提示词",
-  "ctaSecondary": "安装 v1.1.1"
+  "ctaSecondary": "安装 v1.1.2"
 };
 
 export const screenPairs = [
@@ -166,9 +166,9 @@ export const sections = {
     "kicker": "05 / 开始使用",
     "title": "开始产品体验审阅",
     "titleLine2": "选择首个审阅页面",
-    "copy": "工作台在本地运行，代码修改由你确认。安装并启动后，连接项目，选择要检查的页面，再查看建议与修改结果。",
+    "copy": "让编码 Agent 在本地运行 HappyHands，采集任务相关页面。确认修改范围后，在报告里查看前后对比。",
     "quickstartLabel": "快速开始",
-    "quickstartTitle": "首次安装并启动工作台",
+    "quickstartTitle": "安装轻量 Skill",
     "copyBtn": "复制命令"
   }
 };
@@ -177,7 +177,7 @@ export const steps = [
   [
     "01",
     "准备项目",
-    "运行 pnpm workbench，填写项目目录和核心任务，核对建议的采集范围。"
+    "提供项目目录、预览地址和一条用户任务，核对采集范围。"
   ],
   [
     "02",

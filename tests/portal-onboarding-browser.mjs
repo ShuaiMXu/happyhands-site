@@ -44,17 +44,31 @@ try {
           const copied = await page.evaluate(() => navigator.clipboard.readText());
           assert.equal(copied, expected);
           assert.ok(copied.includes('https://happyhands.cc' + guide + '#setup'));
-          assert.ok(copied.includes('https://happyhands.cc' + guide + '#workbench'));
-          assert.doesNotMatch(copied, /pnpm|git clone/);
+          assert.match(copied, /next.*report.*report\.html/);
+          assert.doesNotMatch(copied, /pnpm|git clone|workbench|工作台|:4190/i);
           if (id === 'dsh') assert.ok(copied.includes(guide + '#dsh'));
         }
         await install.click();
         await page.waitForURL('**' + guide + '#setup');
         assert.match(await page.locator('#setup').innerText(), /happyhands-lite-[^ ]+\.tgz/);
-        const workbench = page.locator('#workbench');
-        assert.match(await workbench.innerText(), /Optional|可选/);
-        assert.match(await workbench.innerText(), /pnpm workbench/);
-        console.log(`PASS ${lang} ${width}: all six clipboard values, Lite install and separate workbench guide`);
+        const cli = await page.locator('#cli').innerText();
+        assert.match(cli, /pnpm harness quickstart/);
+        assert.match(cli, /pnpm harness next --run RUN/);
+        assert.match(cli, /pnpm harness report --run RUN/);
+        assert.match(cli, /report\.html/);
+        assert.equal(await page.locator('#workbench, a[href*=":4190"]').count(), 0);
+
+        await page.goto(base + '/apps/setup/?embedded=1&lang=' + lang);
+        await page.locator('#agent-prompt').waitFor();
+        assert.equal(await page.locator('#handoff-repo, #handoff-open, a[href*=":4190"]').count(), 0);
+        const setupLink = page.locator('.connect-actions a').last();
+        assert.equal(await setupLink.getAttribute('href'), guide + '#setup');
+        const [guidePage] = await Promise.all([context.waitForEvent('page', { timeout: 15000 }), setupLink.click()]);
+        await guidePage.waitForURL('**' + guide + '#setup');
+        await guidePage.close();
+        await page.locator('[data-agent="dsh"]').click();
+        assert.match(await page.locator('#agent-prompt').inputValue(), /execute --agent self.*execute-finish/);
+        console.log(`PASS ${lang} ${width}: six clipboard values, Lite install, source CLI and setup details`);
       } finally { await context.close(); }
     }
   }

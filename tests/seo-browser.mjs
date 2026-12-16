@@ -8,7 +8,10 @@ const results=[];
 try{
  if(process.argv.includes('--social-card')){
   const p=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
-  await p.goto(base+'/scripts/social-card.html');await p.locator('img').evaluate(async img=>{await img.decode()});await p.evaluate(()=>document.fonts.ready);
+  await p.goto(base+'/scripts/social-card.html');
+  await p.evaluate(async () => {
+   await Promise.all([document.fonts.ready, ...Array.from(document.images, image => image.decode())]);
+  });
   await p.screenshot({path:'public/brand/happyhands-social.png'});await p.close();
  }
  for(const lang of ['zh','en']){

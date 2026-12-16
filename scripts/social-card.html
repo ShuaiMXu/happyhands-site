@@ -1,1 +1,90 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>HappyHands social card source</title><style>*{box-sizing:border-box}body{margin:0;width:1200px;height:630px;background:#f7f6f3;color:#202020;font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif;padding:64px 72px}img{width:280px;display:block}h1{font-size:68px;font-weight:600;line-height:1.18;letter-spacing:-2px;margin:76px 0 28px}p{font-size:24px;color:#6f6d66;margin:0}.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:62px;font-size:20px;color:#6f6d66}.dot{width:14px;height:14px;border-radius:50%;background:#f76b15;display:inline-block;margin-right:12px}</style></head><body><img src="/brand/happyhands-logo-ink.png" alt="HappyHands"><h1>Review your UI.<br>Make it better.</h1><p>Open-source design review for products built with coding agents.</p><div class="bottom"><span><i class="dot"></i>Local Web Alpha</span><span>happyhands.cc</span></div></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HappyHands social card source</title>
+    <link rel="stylesheet" href="/fonts/inter/index.css">
+    <style>
+      body {
+        margin: 0;
+        background: #142227;
+      }
+
+      main {
+        position: relative;
+        display: grid;
+        place-items: center;
+        margin-inline: auto;
+        max-width: 1200px;
+        aspect-ratio: 1200 / 630;
+        container-type: inline-size;
+      }
+
+      /* Back to front, using the same 1200 × 630 coordinates as the export. */
+      .sites {
+        position: absolute;
+        inset: 0;
+        filter: brightness(0.9);
+      }
+
+      .sites img {
+        position: absolute;
+        left: calc(var(--x) * 100% / 1200);
+        top: calc(var(--y) * 100% / 630);
+        width: calc(var(--w) * 100% / 1200);
+        height: calc(var(--h) * 100% / 630);
+        object-fit: cover;
+        object-position: center top;
+        border-radius: 0.88cqw;
+        transform: perspective(59cqw) rotateY(var(--turn));
+        box-shadow: 0 0.32cqw 1.4cqw #0003;
+      }
+
+      /* Keep the four screens beneath the logo and tagline dark enough for white lettering. */
+      .sites .behind-logo {
+        filter: brightness(0.48);
+      }
+
+      .brand {
+        position: relative;
+        width: 43%;
+        text-align: center;
+        color: oklch(0.985 0 0);
+      }
+
+      .brand img {
+        display: block;
+        width: 100%;
+      }
+
+      .brand p {
+        margin: 0.65cqw 0 0;
+        font: 600 3.4cqw/1.08 Inter, sans-serif;
+        letter-spacing: -0.04em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="sites" aria-hidden="true">
+        <img src="/design-archive/studio-thomas-f2b24dce/thumbnail.jpg" alt="" style="--x:414; --y:147; --w:317; --h:233; --turn:-8deg">
+        <img src="/design-archive/earlydog-707a1648/thumbnail.jpg" alt="" style="--x:687; --y:107; --w:259; --h:190; --turn:10deg">
+        <img class="behind-logo" src="/design-archive/franky-s-7c84da5d/thumbnail.jpg" alt="" style="--x:310; --y:218; --w:275; --h:201; --turn:17deg">
+        <img class="behind-logo" src="/design-archive/foundry-896f0ea9/thumbnail.jpg" alt="" style="--x:658; --y:253; --w:235; --h:226; --turn:-12deg">
+        <img src="/design-archive/baggu-39105d96/thumbnail.jpg" alt="" style="--x:161; --y:200; --w:240; --h:169; --turn:-7deg">
+        <img src="/design-archive/arc-acfb6fa1/thumbnail.jpg" alt="" style="--x:819; --y:254; --w:217; --h:149; --turn:14deg">
+        <img src="/design-archive/gsap-00537a20/thumbnail.jpg" alt="" style="--x:287; --y:121; --w:224; --h:140; --turn:-6deg">
+        <img src="/design-archive/handsome-frank-19d4103a/thumbnail.jpg" alt="" style="--x:201; --y:315; --w:206; --h:132; --turn:-5deg">
+        <img class="behind-logo" src="/design-archive/graza-f2a84e0f/thumbnail.jpg" alt="" style="--x:724; --y:324; --w:185; --h:138; --turn:8deg">
+        <img src="/design-archive/nike-com-d7ace114/thumbnail.jpg" alt="" style="--x:522; --y:397; --w:252; --h:158; --turn:5deg">
+        <img class="behind-logo" src="/design-archive/browserbase-34d438ad/thumbnail.jpg" alt="" style="--x:499; --y:185; --w:211; --h:260; --turn:36deg">
+        <img src="/design-archive/alpine-hearing-protection-76c761d8/thumbnail.jpg" alt="" style="--x:605; --y:74; --w:282; --h:176; --turn:-6deg">
+      </div>
+      <div class="brand">
+        <img src="/brand/happyhands-logo-paper.png" alt="HappyHands">
+        <p>Better UI</p>
+      </div>
+    </main>
+  </body>
+</html>

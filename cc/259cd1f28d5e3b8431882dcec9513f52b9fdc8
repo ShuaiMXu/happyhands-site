@@ -1,0 +1,26 @@
+scripts/social-card.html
+  s_c3a809bd8a1ec1::t_133b01d6d31586 11-19,37,49-51
+  s_c3a809bd8a1ec1::t_645abd4e2ca745 7,42,44,46-47,52-65,81,83-86
+  s_c3a809bd8a1ec1::t_75c36f2487d3d2 45,73-74,79
+  s_c3a809bd8a1ec1::t_a773eff468daac 78
+  s_c3a809bd8a1ec1::t_cc429c60c62b17 21-36,38-41,70-72,75-77,80,82,87
+  s_c3a809bd8a1ec1::t_4c2863f450d99f 1-6,8-10,20,43,48,66-69,88-90
+tests/seo-browser.mjs
+  s_c3a809bd8a1ec1::t_479e3766083439 11-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cc259cd1f28d5e3b8431882dcec9513f52b9fdc8",
+  "prompts": {},
+  "sessions": {
+    "s_c3a809bd8a1ec1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1862f-3e9c-7361-a6d6-1894f0493907",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "ShuaiMXu <49175785+ShuaiMXu@users.noreply.github.com>"
+    }
+  }
+}

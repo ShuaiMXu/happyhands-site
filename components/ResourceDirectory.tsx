@@ -7,7 +7,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { Button } from "../packages/ui";
 import { ResourceLoadMore } from "./ResourceLoadMore";
 import { ResourceToolbar } from "./ResourceToolbar";
-import { ResourceCard } from "./ResourcePresentation";
+import { ResourceCard, ResourceCover, ResourceGridSkeleton } from "./ResourcePresentation";
 import { ComponentCollectionCards, componentCollection, componentCollectionName, groupComponentResources } from "./ComponentCollectionCards";
 import { ArchiveCard } from "./ArchiveCard";
 import { ArchiveFilter } from "./ArchiveFilter";
@@ -26,6 +26,10 @@ import {
 } from "./resource-directory";
 import "./collections.css";
 import "./archive-gallery.css";
+
+const SkeletonPreview = import.meta.env?.DEV
+  ? React.lazy(() => import("./ResourceSkeletonPreview"))
+  : null;
 type Row = ResourceEntry & {
   aliasOf?: string;
   previewVideo?: string;
@@ -79,7 +83,15 @@ export function ResourceDirectory({
     [page, setPage] = useState(initialState.page || 1),
     [active, setActive] = useState<string | null>(null);
   const resourceList = useRef<HTMLDivElement>(null);
-  const selected = new URLSearchParams(location.search).get("resource");
+  const params = new URLSearchParams(location.search);
+  const selected = params.get("resource");
+  const preview = SkeletonPreview && !embedded && (params.has("skelecho") || params.has("silhouette"));
+  const [pinned, setPinned] = useState(() => Boolean(
+    preview && params.get("view") !== "original" && params.get("silhouette") !== "0"
+  ));
+  const pending = !catalogReady || (preview && pinned);
+  const loadingText = zh ? "加载中…" : "Loading…";
+  const failureText = zh ? "资源加载失败" : "Could not load resources";
   useEffect(() => {
     const c = new AbortController();
     setError(false);
@@ -212,6 +224,9 @@ export function ResourceDirectory({
       id={embedded ? undefined : "catalog-main"}
       className="collections-library resource-directory"
     >
+      {preview && <React.Suspense fallback={null}>
+        <SkeletonPreview pinned={pinned} onChange={setPinned} zh={zh} />
+      </React.Suspense>}
       {section === "cult-ui" && filter && <header className="component-collection-heading">
             <a href={`${zh ? "" : "/en"}/components/?provider=cult-ui`}>{zh ? "组件库" : "Components"}</a>
             <h1>{componentCollectionName(filter, labels)}</h1>
@@ -233,12 +248,15 @@ export function ResourceDirectory({
           zh ? "搜索名称、用途或组件" : "Search names, tasks or components"
         }
         results={visible.slice(0,5).map(row=>({id:row.id,label:row.name,href:itemHref(row)}))}
+        resultNotice={!catalogReady ? (error ? failureText : loadingText) : undefined}
         query={query}
         onQueryChange={change(setQuery)}
-        status={collections ? `${collections.size} ${zh ? "个组件库" : "libraries"}` : `${visible.length} ${zh ? "项资源" : "resources"}`}
+        status={error ? "" : pending ? loadingText
+          : collections ? `${collections.size} ${zh ? "个组件库" : "libraries"}` : `${visible.length} ${zh ? "项资源" : "resources"}`}
       >
         <ArchiveFilter
           label={zh ? "来源" : "Source"}
+          disabled={!catalogReady}
           value={filter}
           onChange={change(setFilter)}
           zh={zh}
@@ -261,6 +279,7 @@ export function ResourceDirectory({
           <>
             <ArchiveFilter
               label={zh ? "类型" : "Type"}
+              disabled={!catalogReady}
               value={type}
               onChange={change(setType)}
               zh={zh}
@@ -281,6 +300,7 @@ export function ResourceDirectory({
             />
             <ArchiveFilter
               label={zh ? "风格" : "Style"}
+              disabled={!catalogReady}
               value={style}
               onChange={change(setStyle)}
               zh={zh}
@@ -304,13 +324,13 @@ export function ResourceDirectory({
       </ResourceToolbar>
       {error ? (
         <div role="alert">
-          <p>{zh ? "资源加载失败" : "Could not load resources"}</p>
+          <p>{failureText}</p>
           <Button onClick={() => setRetry((v) => v + 1)}>
             {zh ? "重试" : "Retry"}
           </Button>
         </div>
-      ) : !catalogReady ? (
-        <p role="status">{zh ? "加载中…" : "Loading…"}</p>
+      ) : pending ? (
+        embedded ? null : <ResourceGridSkeleton />
       ) : collections ? (
         <ComponentCollectionCards groups={collections} labels={labels} covers={covers} lang={lang} />
       ) : (
@@ -347,15 +367,7 @@ export function ResourceDirectory({
                   mediaClassName="archive-card-media"
                   media={
                     cover ? (
-                      <img src={officialCover || cover} alt="" loading="lazy"
-                        className={officialCover ? 'official-system-cover' : undefined}
-                        referrerPolicy={officialCover ? 'no-referrer' : undefined}
-                        onError={officialCover ? (event) => {
-                          if (event.currentTarget.getAttribute('src') !== cover) {
-                            event.currentTarget.src = cover;
-                            event.currentTarget.classList.remove('official-system-cover');
-                          }
-                        } : undefined} />
+                      <ResourceCover src={cover} official={officialCover} lang={lang} />
                     ) : (
                       <div className="component-cover-fallback">{row.name}</div>
                     )

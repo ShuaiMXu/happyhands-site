@@ -17,8 +17,6 @@
 .feed-art video { position:absolute; inset:0; opacity:0; pointer-events:none; }
 .feed-art video.is-playing { opacity:1; }
 .feed-system img { object-fit:contain; }
-.feed-component { pointer-events:none; }
-.feed-component iframe { display:block; width:200%; height:200%; border:0; transform:scale(.5); transform-origin:top left; pointer-events:none; }
 .feed-caption { display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:12px 6px 0; }
 .feed-caption h3 { margin:0; font-size:14px; font-weight:500; line-height:1.4; letter-spacing:-.01em; }
 .feed-caption span { font-size:12px; color:var(--hh-ink-muted); }

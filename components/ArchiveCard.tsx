@@ -1,5 +1,5 @@
 import "../packages/ui/resource-image-hover.css";
-import { ResourceCard } from "./ResourcePresentation";
+import { ResourceCard, ResourceCover } from "./ResourcePresentation";
 import React, { useEffect, useState, useRef } from "react";
 import { archiveCover, type ArchiveEntry } from "./archive-catalog";
 export function ArchiveCard({
@@ -85,13 +85,7 @@ export function ArchiveCard({
         }}
         media={
           <>
-            {archiveCover(entry) ? <img
-              loading="lazy"
-              width="480"
-              height="300"
-              src={archiveCover(entry)!}
-              alt=""
-            /> : <span>{zh ? "暂无封面" : "No cover available"}</span>}
+            <ResourceCover src={archiveCover(entry)} lang={lang} />
             {entry.video && active && !failed && (
               <video
                 key={entry.slug}

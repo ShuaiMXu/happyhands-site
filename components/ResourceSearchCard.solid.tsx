@@ -86,6 +86,7 @@ type SearchProps = {
   query: string;
   onQueryChange: (value: string) => void;
   results?: SearchResult[];
+  resultNotice?: string;
   suggestions?: string[];
 };
 
@@ -287,7 +288,7 @@ function ResourceSearchCard(props: { data: SearchProps }) {
                   }>
                     <For each={results()} keyed={false} fallback={
                       <li class="psearch__empty"><div>
-                        {zh() ? `没有匹配 “${query()}” 的结果。` : `No results for “${query()}”.`}
+                        {props.data.resultNotice ?? (zh() ? `没有匹配 “${query()}” 的结果。` : `No results for “${query()}”.`)}
                       </div></li>
                     }>
                       {(result, index) => (

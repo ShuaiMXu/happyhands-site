@@ -1,0 +1,64 @@
+components/ResourcePresentation.tsx
+  s_c3a809bd8a1ec1::t_4b7c3d61f6677f 9-26,55-60,63-70,86
+  s_c3a809bd8a1ec1::t_d8389404ebe3e1 7,61
+  s_c3a809bd8a1ec1::t_a727f6d967e9a8 45
+  s_c3a809bd8a1ec1::t_38318e953e292e 27-44,46-54,62
+  s_c3a809bd8a1ec1::t_879919954148d7 8
+components/resource-skeleton.css
+  s_c3a809bd8a1ec1::t_d8389404ebe3e1 1-14,23-39
+  s_c3a809bd8a1ec1::t_38318e953e292e 15-22
+components/ArchiveCard.tsx
+  s_c3a809bd8a1ec1::t_38318e953e292e 2,88
+apps/portal/resource-feed-client.js
+  s_c3a809bd8a1ec1::t_020e085abceb87 3,10-38,42
+tests/resource-skeleton-browser.mjs
+  s_c3a809bd8a1ec1::t_ff1e0b56eff423 112-137,145
+  s_c3a809bd8a1ec1::t_23fea2400e1388 81-82
+  s_c3a809bd8a1ec1::t_8a7eb86064acad 1-80,83-111,138-139,141-144,146-149
+  s_c3a809bd8a1ec1::t_4e2973421e9e3a 140
+components/ResourceToolbar.tsx
+  s_c3a809bd8a1ec1::t_abf164a045d0e4 6,11,14
+components/resource-presentation.css
+  s_c3a809bd8a1ec1::t_4b7c3d61f6677f 11,15,19-28
+components/ResourceSkeletonPreview.tsx
+  s_c3a809bd8a1ec1::t_1c227c4477b30d 1-18,24-33,35-43,46-75
+  s_c3a809bd8a1ec1::t_abf164a045d0e4 19-23,34,44-45
+components/ResourceDirectory.tsx
+  s_c3a809bd8a1ec1::t_abf164a045d0e4 30,88,93-94,228,251,254,259,282,303,327,332-333
+  s_c3a809bd8a1ec1::t_38318e953e292e 10,370
+  s_c3a809bd8a1ec1::t_4e2973421e9e3a 89-91
+  s_c3a809bd8a1ec1::t_cee286d98e8ee0 92
+  s_c3a809bd8a1ec1::t_d8389404ebe3e1 29,31-32,86-87,227,229,255
+components/ResourceSearchCard.solid.tsx
+  s_c3a809bd8a1ec1::t_abf164a045d0e4 89,291
+components/ComponentCollectionCards.tsx
+  s_c3a809bd8a1ec1::t_38318e953e292e 3,51
+components/ArchiveFilter.solid.tsx
+  s_c3a809bd8a1ec1::t_abf164a045d0e4 14,27
+apps/portal/resource-feed.js
+  s_c3a809bd8a1ec1::t_691038b1debd64 20-43,50-51,73
+package.json
+  s_c3a809bd8a1ec1::t_4550ed3b92ecf0 48
+components/resource-controls.css
+  s_c3a809bd8a1ec1::t_4e2973421e9e3a 50-57,59
+components/resource-skeleton-preview.css
+  s_c3a809bd8a1ec1::t_1c227c4477b30d 1-78
+.github/workflows/studio.yml
+  s_c3a809bd8a1ec1::t_ff1e0b56eff423 58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.0",
+  "base_commit_sha": "12d44cf197abd60c24f9431f9e14517ff44388aa",
+  "prompts": {},
+  "sessions": {
+    "s_c3a809bd8a1ec1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1862f-3e9c-7361-a6d6-1894f0493907",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "ShuaiMXu <49175785+ShuaiMXu@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,0 +1,78 @@
+.skelecho-preview,
+.skelecho-menu {
+  box-sizing: border-box;
+  border: 0.5px solid var(--hh-line);
+  color: var(--hh-ink);
+  box-shadow: var(--hh-shadow-float);
+  font: 400 13px/1.4 var(--hh-font-sans);
+  z-index: 1000;
+}
+.skelecho-preview {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 4px;
+  background: var(--hh-bg-sunken);
+  border-radius: var(--hh-radius-pill);
+}
+.skelecho-preview > span {
+  height: 16px;
+  width: 1px;
+  margin-inline: 4px;
+  background: var(--hh-line);
+}
+.skelecho-preview > button.hh-button {
+  height: auto;
+  min-height: 44px;
+  padding: 0 clamp(6px, 2vw, 14px);
+  font: inherit;
+  color: inherit;
+  border-radius: var(--hh-radius-pill);
+}
+.skelecho-preview > button[aria-pressed="true"] {
+  background: var(--hh-bg-raised);
+  box-shadow: 0 1px 3px var(--hh-line);
+}
+.skelecho-preview > button[aria-haspopup] { min-width: 7.25em; }
+.skelecho-preview .hh-icon, .skelecho-menu .hh-icon { width: 14px; height: 14px; }
+.skelecho-preview [aria-expanded="true"] .hh-icon { transform: rotate(180deg); }
+.skelecho-menu {
+  width: 144px;
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow: auto;
+  padding: 5px;
+  background: var(--hh-bg-raised);
+  border-radius: var(--hh-radius-card);
+}
+.skelecho-menu [role="menuitemradio"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.skelecho-menu [data-highlighted] { background: var(--hh-bg-hover); }
+.skelecho-preview > button:focus-visible,
+.skelecho-menu [role="menuitemradio"]:focus-visible { outline: 2px solid var(--hh-ring); outline-offset: -2px; }
+html[data-skelecho-motion="still"] .resource-skeleton-paint::after { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skelecho-motion="pulse"] .resource-skeleton-paint::after {
+    background: var(--hh-bg-raised);
+    transform: none;
+    animation: skelecho-pulse 1.6s ease-in-out infinite;
+  }
+  html[data-skelecho-motion="wave"] .resource-skeleton-paint::after {
+    background: linear-gradient(125deg, transparent 30%, color-mix(in srgb, var(--hh-bg-raised) 65%, transparent), transparent 70%);
+    animation: skelecho-wave 2s ease-in-out infinite;
+  }
+}
+@keyframes skelecho-pulse { 0%, 100% { opacity: 0; } 50% { opacity: 0.55; } }
+@keyframes skelecho-wave { from { transform: translate(-100%, -40%); } to { transform: translate(100%, 40%); } }

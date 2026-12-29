@@ -11,6 +11,7 @@ export type FilterOption = { value: string; label: string; count: number };
 
 type FilterProps = {
   label: string;
+  disabled?: boolean;
   options: FilterOption[];
   value: string;
   onChange: (value: string) => void;
@@ -23,6 +24,7 @@ function ArchiveFilter(props: { data: FilterProps }) {
   );
   return (
     <Select<string>
+      disabled={props.data.disabled}
       value={props.data.value}
       onValueChange={value => props.data.onChange(value ?? '')}
       modal={false}

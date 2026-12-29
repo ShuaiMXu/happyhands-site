@@ -17,38 +17,38 @@ const escape = (value) =>
   );
 const systems = ["quartz", "lime", "sodium", "glaze"];
 const components = [
-  ["shift-card", "Shift Card"],
-  ["texture-button", "Texture Button"],
-  ["minimal-card", "Minimal Card"],
-  ["texture-card", "Texture Card"],
-  ["cosmic-button", "Cosmic Button"],
-  ["timer", "Timer"],
-  ["cutout-card", "Cutout Card"],
-  ["dynamic-island", "Dynamic Island"],
-  ["choice-poll", "Choice Poll"],
-  ["feature-voting", "Feature Voting"],
-  ["popover-form", "Popover Form"],
-  ["base-select", "Select"],
-  ["direction-aware-tabs", "Direction Aware Tabs"],
-  ["feature-carousel", "Feature Carousel"],
-  ["popover", "Popover"],
-  ["floating-panel", "Floating Panel"],
-  ["color-picker", "Color Picker"],
-  ["tabs-illustration-vercel", "Tabs Illustration Vercel"],
-  ["copy-button", "Copy Button"],
-  ["halo-button", "Halo Button"],
-  ["halo-card", "Halo Card"],
-  ["halo-tabs", "Halo Tabs"],
-  ["halo-input", "Halo Input"],
-  ["halo-select", "Halo Select"],
+  ["shift-card", "Shift Card", "/resource-covers/7f63bd2927450f0b.png"],
+  ["texture-button", "Texture Button", "/resource-covers/102f88f5822f7803.png"],
+  ["minimal-card", "Minimal Card", "/resource-covers/78cb243df3db313a.png"],
+  ["texture-card", "Texture Card", "/resource-covers/da165b1e8698b46e.png"],
+  ["cosmic-button", "Cosmic Button", "/resource-covers/901dbb8c9c1d357e.png"],
+  ["timer", "Timer", "/resource-covers/612ada5a3dd8a025.png"],
+  ["cutout-card", "Cutout Card", "/resource-covers/32aa812e54f4856d.png"],
+  ["dynamic-island", "Dynamic Island", "/resource-covers/4dd4487d73e326ff.png"],
+  ["choice-poll", "Choice Poll", "/resource-covers/ac04c1558b9c8b40.png"],
+  ["feature-voting", "Feature Voting", "/resource-covers/5aa760f79d0b261c.png"],
+  ["popover-form", "Popover Form", "/resource-covers/613b925724f0ade9.png"],
+  ["base-select", "Select", "/resource-covers/8f6abd2e0047de68.png"],
+  ["direction-aware-tabs", "Direction Aware Tabs", "/resource-covers/72f7382cfa915dc3.png"],
+  ["feature-carousel", "Feature Carousel", "/resource-covers/e9af8c6b47672296.png"],
+  ["popover", "Popover", "/resource-covers/c71b03877362430c.png"],
+  ["floating-panel", "Floating Panel", "/resource-covers/0879f99f42c429a3.png"],
+  ["color-picker", "Color Picker", "/resource-covers/587a2b77985a4dc9.png"],
+  ["tabs-illustration-vercel", "Tabs Illustration Vercel", "/resource-covers/5d967b855b5895a4.png"],
+  ["copy-button", "Copy Button", "/resource-covers/38f137ac42679932.png"],
+  ["halo-button", "Halo Button", "/resource-covers/424611315810fd53.png"],
+  ["halo-card", "Halo Card", "/resource-covers/4da3fb1ef74af0e3.png"],
+  ["halo-tabs", "Halo Tabs", "/resource-covers/4c0da9abedfafff4.png"],
+  ["halo-input", "Halo Input", "/resource-covers/f95875edf93dfa9d.png"],
+  ["halo-select", "Halo Select", "/resource-covers/d131dcb4acb73306.png"],
 ];
 const referenceCard = (item, lang) => {
   const cover = archiveCover(item);
   // Hover previews belong to the hydrated ArchiveCard; static markup stays image-only.
   return `<a class="feed-item feed-reference" href="${lang === "en" ? "/en" : ""}/components/?provider=design-md&design=${escape(item.slug)}"><div class="feed-art">${cover ? `<img src="${escape(cover)}" alt="" loading="lazy" width="640" height="400">` : `<span>${escape(item.name)}</span>`}</div><div class="feed-caption"><h3>${escape(item.name)}</h3><span>${escape(new URL(item.site_url).hostname)}</span></div></a>`;
 };
-const componentCard = ([id, title], lang) =>
-  `<a class="feed-item" href="${lang === "en" ? "/en" : ""}/components/?provider=cult-ui&component=${id}"><div class="feed-art feed-component" aria-hidden="true"><iframe title="${escape(title)} preview" data-feed-component data-src="/components/preview/?component=${id}&theme=light&lang=${lang}&motion=off" loading="lazy" tabindex="-1" inert sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div><div class="feed-caption"><h3>${escape(title)}</h3><span>Cult UI</span></div></a>`;
+const componentCard = ([id, title, cover], lang) =>
+  `<a class="feed-item" href="${lang === "en" ? "/en" : ""}/components/?provider=cult-ui&component=${id}"><div class="feed-art"><img src="${cover}" alt="" loading="lazy" width="600" height="375"></div><div class="feed-caption"><h3>${escape(title)}</h3><span>Cult UI</span></div></a>`;
 export function resourceFeed(lang) {
   const zh = lang === "zh";
 
@@ -70,21 +70,6 @@ export function resourceFeed(lang) {
       .map((item) => referenceCard(item, lang))
       .join("")}</div></div>` : ""}
     <div class="feed-collection" role="tabpanel" id="feed-panel-systems" aria-labelledby="feed-tab-systems"${designMdCatalogEnabled ? " hidden" : ""}><div class="feed-grid">${systems.map((id) => `<a class="feed-item" href="${lang === "en" ? "/en" : ""}/components/?provider=systems&system=${id}"><div class="feed-art feed-system"><img src="${systemCover(id)}" alt="" loading="lazy" width="1500" height="938"></div><div class="feed-caption"><h3>${id.charAt(0).toUpperCase() + id.slice(1)}</h3></div></a>`).join("")}</div></div>
-    <div class="feed-collection" role="tabpanel" id="feed-panel-cult-ui" aria-labelledby="feed-tab-cult-ui" hidden><div class="feed-grid">${components.map(([id, title]) => componentCard([id, title], lang)).join("")}</div></div>
+    <div class="feed-collection" role="tabpanel" id="feed-panel-cult-ui" aria-labelledby="feed-tab-cult-ui" hidden><div class="feed-grid">${components.map(item => componentCard(item, lang)).join("")}</div></div>
   </section>`;
-}
-
-/** One preview at a time. Touch stays a stable link; all resources retain their full detail route. */
-export function syncResourceFeedTheme(root, theme) {
-  root.querySelectorAll("[data-feed-component]").forEach((frame) => {
-    const url = new URL(
-      frame.getAttribute("src") || frame.dataset.src,
-      location.href,
-    );
-    if (url.searchParams.get("theme") !== theme) {
-      url.searchParams.set("theme", theme);
-      frame.dataset.src = url.pathname + url.search;
-      if (frame.hasAttribute("src")) frame.src = url.href;
-    }
-  });
 }

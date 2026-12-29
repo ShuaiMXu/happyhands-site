@@ -55,4 +55,5 @@ jobs:
           SITE_URL=http://127.0.0.1:4173 node tests/online-review-browser.mjs
           node tests/portal-lazy-feed-browser.mjs
           node tests/portal-resource-handoff-browser.mjs
+          npm run test:resources:skeleton
           node tests/resource-entry-lazy-browser.mjs

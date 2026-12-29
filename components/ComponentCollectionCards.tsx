@@ -1,6 +1,6 @@
 import { componentLibraryCover } from '../packages/ui/resource-editorial-covers';
 import React from 'react';
-import { ResourceCard } from './ResourcePresentation';
+import { ResourceCard, ResourceCover } from './ResourcePresentation';
 import type { ResourceEntry } from './resource-directory';
 
 export const componentCollection = (row: ResourceEntry) => row.system || row.collection;
@@ -48,7 +48,7 @@ export function ComponentCollectionCards({ groups, labels, covers, lang }: {
         description={zh ? `${rows.length} 项组件资源` : `${rows.length} component resources`}
         mediaClassName={cover ? 'archive-card-media' : 'collections-summary-media'}
         media={cover
-          ? <img src={cover} alt="" loading="lazy" />
+          ? <ResourceCover src={cover} lang={lang} />
           : <div className="collections-type-preview">{rows.slice(0, 4).map(row => (
             <span key={row.id}>{row.name.split(' / ').at(-1)}</span>
           ))}</div>}

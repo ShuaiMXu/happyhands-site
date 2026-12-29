@@ -4,6 +4,70 @@ import { mountResourceDetailTabs } from "./ResourceDetailTabs.solid";
 import {Card} from "../packages/ui/shadcn/card";
 import React, { forwardRef, useCallback, useMemo, useState } from "react";
 import { Button } from "../packages/ui";
+import "./resource-skeleton.css";
+
+/** Use the same media box and text baselines before and after the catalog arrives. */
+function ResourceCardBody({ title, description, media, mediaClassName }: {
+  title: React.ReactNode;
+  description: React.ReactNode;
+  media?: React.ReactNode;
+  mediaClassName: string;
+}) {
+  return <>
+    <Card className={`resource-card-media ${mediaClassName}`} aria-hidden="true">
+      {media}
+    </Card>
+    <div className="resource-card-caption">
+      <h2>{title}</h2>
+      <p>{description}</p>
+    </div>
+  </>;
+}
+
+function CoverPlaceholder() {
+  return <span className="resource-skeleton-paint resource-cover-pending" aria-hidden="true" />;
+}
+
+/** The caption and link stay usable while a lazy cover (or its local fallback) loads. */
+export function ResourceCover({ src, official, lang }: {
+  src?: string | null;
+  official?: string | null;
+  lang: string;
+}) {
+  const [failed, setFailed] = useState<string>();
+  const [loaded, setLoaded] = useState<string>();
+  const useOfficial = official && failed !== official && failed !== src;
+  const url = useOfficial ? official : src;
+  if (!url || failed === url) {
+    return <span className="resource-cover-unavailable">{lang === "zh" ? "暂无封面" : "No cover available"}</span>;
+  }
+  return <>
+    <img src={url} alt="" loading="lazy" width="480" height="300"
+      className={useOfficial ? "official-system-cover" : undefined}
+      referrerPolicy={useOfficial ? "no-referrer" : undefined}
+      onLoad={() => setLoaded(url)}
+      onError={() => setFailed(url)}
+    />
+    {loaded !== url && <CoverPlaceholder />}
+  </>;
+}
+
+export function ResourceGridSkeleton() {
+  return (
+    <div className="archive-grid resource-grid-skeleton" aria-hidden="true">
+      {Array.from({ length: 6 }, (_, i) => (
+        <div className="resource-card-skeleton" key={i}>
+          <ResourceCardBody
+            mediaClassName="archive-card-media"
+            media={<CoverPlaceholder />}
+            title={<span className="resource-skeleton-paint" />}
+            description={<span className="resource-skeleton-paint" />}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export const ResourceCard = forwardRef<
   HTMLAnchorElement,
@@ -19,16 +83,7 @@ export const ResourceCard = forwardRef<
 ) {
   return (
     <a {...props} ref={ref} className={`resource-card ${className}`}>
-      <Card
-        className={`resource-card-media ${mediaClassName}`}
-        aria-hidden="true"
-      >
-        {media}
-      </Card>
-      <div className="resource-card-caption">
-        <h2>{title}</h2>
-        <p>{description}</p>
-      </div>
+      <ResourceCardBody {...{ title, description, media, mediaClassName }} />
     </a>
   );
 });

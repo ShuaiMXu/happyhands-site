@@ -47,8 +47,16 @@
   transition: background-color 150ms ease-out, color 150ms ease-out;
 }
 .archive-filter-trigger > span { min-width: 0; overflow-wrap: anywhere; }
+.archive-filter-trigger:disabled { cursor: default; }
+/* Leave room for the full English result count when it replaces “Loading…”. */
+@media (max-width: 520px) {
+  .resource-toolbar:lang(en):has(.resource-facets > :nth-child(2)) .archive-filter-trigger {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+}
 .archive-filter-trigger svg { flex: none; transition: transform 250ms ease-out; }
-.archive-filter-trigger:hover { background: var(--hh-bg-raised); }
+.archive-filter-trigger:enabled:hover { background: var(--hh-bg-raised); }
 .archive-filter-trigger[data-filter-active="true"],
 .archive-filter-trigger[aria-expanded="true"] {
   color: var(--hh-ink);

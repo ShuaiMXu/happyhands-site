@@ -22,7 +22,6 @@ import { repositories, heroScreens } from './content.js';
 import { startWhirl } from './whirl.js';
 import { portalContent } from './render-content.js';
 import { portalFooter } from './render-footer.js';
-import { syncResourceFeedTheme } from './resource-feed.js';
 import { setupResourceFeed } from './resource-feed-client.js';
 import './resource-feed.css';
 let disposeResourceFeed;
@@ -41,7 +40,6 @@ document.querySelector('.header-cta')?.remove();
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 
 function applyTheme(theme) {
-  syncResourceFeedTheme(document, theme === 'dark' ? 'dark' : 'light');
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#111111' : '#f7f6f3';

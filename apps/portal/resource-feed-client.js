@@ -1,14 +1,45 @@
 import { setupLiquidNavigation } from "../../packages/ui/liquid-navigation";
 import { resourceTools } from "../../packages/ui/resource-navigation";
+import "../../components/resource-skeleton.css";
 
 // Keep the HTML cards usable until the visitor approaches or activates the feed.
 let reactRuntime;
 const runtime = () => reactRuntime ??= Promise.all([import("react"), import("react-dom/client")])
   .catch(error => { reactRuntime = undefined; throw error; });
 
+// Only decorate the static covers. The enhanced directory owns its own images.
+function watchStaticCovers(root, lang, signal) {
+  const selector = ".feed-art > img";
+  const settle = ({ target: image }) => {
+    if (!image.matches?.(selector)) return;
+    image.parentElement.querySelector(".resource-cover-pending")?.remove();
+    if (image.naturalWidth) return;
+    const unavailable = document.createElement("span");
+    unavailable.className = "resource-cover-unavailable";
+    unavailable.textContent = lang === "zh" ? "暂无封面" : "No cover available";
+    image.replaceWith(unavailable);
+  };
+  root.addEventListener("load", settle, { capture: true, signal });
+  root.addEventListener("error", settle, { capture: true, signal });
+  for (const image of root.querySelectorAll(selector)) {
+    if (image.complete) {
+      settle({ target: image });
+      continue;
+    }
+    const placeholder = document.createElement("span");
+    placeholder.className = "resource-skeleton-paint resource-cover-pending";
+    placeholder.setAttribute("aria-hidden", "true");
+    image.after(placeholder);
+  }
+  signal.addEventListener("abort", () => {
+    root.querySelectorAll(".feed-art > .resource-cover-pending").forEach(node => node.remove());
+  }, { once: true });
+}
+
 export function setupResourceFeed(root, previous = {}) {
   const controller = new AbortController();
   const lang = root.querySelector("[data-feed-lang]").dataset.feedLang;
+  watchStaticCovers(root, lang, controller.signal);
   const tabs = [...root.querySelectorAll("[data-feed-tab]")];
   const mounts = new Map();
   const states = structuredClone(previous.states || {});
